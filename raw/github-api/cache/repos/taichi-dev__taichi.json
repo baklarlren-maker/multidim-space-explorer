@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "taichi-dev/taichi",
+  "_fetched_at_utc": "2026-12-23T03:45:20.572331+00:00",
+  "_api_url": "https://api.github.com/repos/taichi-dev/taichi",
+  "full_name": "taichi-dev/taichi",
+  "html_url": "https://github.com/taichi-dev/taichi",
+  "description": "Productive, portable, and performant GPU programming in Python.",
+  "homepage": "https://taichi-lang.org",
+  "stargazers_count": 28514,
+  "forks_count": 2388,
+  "subscribers_count": 383,
+  "open_issues_count": 925,
+  "pushed_at": "2026-10-05T20:58:47Z",
+  "created_at": "2016-11-24T10:00:05Z",
+  "updated_at": "2026-12-22T19:55:47Z",
+  "language": "C++",
+  "topics": [
+    "computer-graphics",
+    "differentiable-programming",
+    "gpu",
+    "gpu-programming",
+    "sparse-computation",
+    "taichi"
+  ],
+  "license": "Apache-2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 60269
+}

@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "mousebird/WhirlyGlobe",
+  "_fetched_at_utc": "2026-12-23T03:47:41.610602+00:00",
+  "_api_url": "https://api.github.com/repos/mousebird/WhirlyGlobe",
+  "full_name": "mousebird-consulting-inc/WhirlyGlobe",
+  "html_url": "https://github.com/mousebird-consulting-inc/WhirlyGlobe",
+  "description": "WhirlyGlobe Development",
+  "homepage": "",
+  "stargazers_count": 845,
+  "forks_count": 265,
+  "subscribers_count": 60,
+  "open_issues_count": 121,
+  "pushed_at": "2026-12-11T20:33:44Z",
+  "created_at": "2012-01-09T18:51:52Z",
+  "updated_at": "2026-12-03T05:00:24Z",
+  "language": "C++",
+  "topics": [
+    "android",
+    "geodesy",
+    "gis",
+    "globe",
+    "ios",
+    "location",
+    "mapping"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 546851
+}

@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "AVSLab/basilisk",
+  "_fetched_at_utc": "2026-12-23T03:43:22.653086+00:00",
+  "_api_url": "https://api.github.com/repos/AVSLab/basilisk",
+  "full_name": "AVSLab/basilisk",
+  "html_url": "https://github.com/AVSLab/basilisk",
+  "description": "Astrodynamics simulation framework",
+  "homepage": "https://avslab.github.io/basilisk/",
+  "stargazers_count": 442,
+  "forks_count": 156,
+  "subscribers_count": 10,
+  "open_issues_count": 8,
+  "pushed_at": "2026-12-23T00:10:03Z",
+  "created_at": "2022-12-13T01:59:21Z",
+  "updated_at": "2026-12-23T01:12:50Z",
+  "language": "C",
+  "topics": [
+    "astrodynamics",
+    "control",
+    "dynamics",
+    "guidance",
+    "simulation",
+    "spacecraft"
+  ],
+  "license": "ISC",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "develop",
+  "size_kb": 850258
+}

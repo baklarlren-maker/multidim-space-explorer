@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "yannforget/landsatxplore",
+  "_fetched_at_utc": "2026-12-23T03:47:53.859181+00:00",
+  "_api_url": "https://api.github.com/repos/yannforget/landsatxplore",
+  "full_name": "yannforget/landsatxplore",
+  "html_url": "https://github.com/yannforget/landsatxplore",
+  "description": "Search and download Landsat scenes from EarthExplorer.",
+  "homepage": "",
+  "stargazers_count": 239,
+  "forks_count": 105,
+  "subscribers_count": 13,
+  "open_issues_count": 64,
+  "pushed_at": "2024-11-30T14:56:26Z",
+  "created_at": "2018-04-11T19:30:41Z",
+  "updated_at": "2026-12-21T12:36:11Z",
+  "language": "Python",
+  "topics": [
+    "earth-observation",
+    "landsat",
+    "remote-sensing"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 415
+}

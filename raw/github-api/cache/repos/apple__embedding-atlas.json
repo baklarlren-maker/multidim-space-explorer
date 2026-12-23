@@ -1,0 +1,28 @@
+{
+  "_ok": true,
+  "_requested_name": "apple/embedding-atlas",
+  "_fetched_at_utc": "2026-12-23T03:45:06.795286+00:00",
+  "_api_url": "https://api.github.com/repos/apple/embedding-atlas",
+  "full_name": "apple/embedding-atlas",
+  "html_url": "https://github.com/apple/embedding-atlas",
+  "description": "Embedding Atlas is a tool that provides interactive visualizations for large embeddings. It allows you to visualize, cross-filter, and search embeddings and metadata.",
+  "homepage": "https://apple.github.io/embedding-atlas/",
+  "stargazers_count": 5085,
+  "forks_count": 358,
+  "subscribers_count": 38,
+  "open_issues_count": 44,
+  "pushed_at": "2026-12-21T20:31:24Z",
+  "created_at": "2025-05-07T00:56:44Z",
+  "updated_at": "2026-12-23T03:37:32Z",
+  "language": "TypeScript",
+  "topics": [
+    "embedding",
+    "visualization"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 36825
+}

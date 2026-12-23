@@ -1,0 +1,27 @@
+{
+  "_ok": true,
+  "_requested_name": "ecmwf/anemoi-core",
+  "_fetched_at_utc": "2026-12-23T03:45:50.558214+00:00",
+  "_api_url": "https://api.github.com/repos/ecmwf/anemoi-core",
+  "full_name": "ecmwf/anemoi-core",
+  "html_url": "https://github.com/ecmwf/anemoi-core",
+  "description": "Core packages for Anemoi.",
+  "homepage": "",
+  "stargazers_count": 181,
+  "forks_count": 137,
+  "subscribers_count": 12,
+  "open_issues_count": 161,
+  "pushed_at": "2026-12-22T17:28:15Z",
+  "created_at": "2024-12-16T13:14:12Z",
+  "updated_at": "2026-12-16T14:48:43Z",
+  "language": "Python",
+  "topics": [
+    "anemoi"
+  ],
+  "license": "Apache-2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 42749
+}

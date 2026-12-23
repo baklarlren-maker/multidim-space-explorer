@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>多维空间交互实验室 v2.0 · 0D→11D · 相对论黑洞 · 卡拉比-丘 · 高维悖论</title>
+<style>
+  :root {
+    --bg: #070c18;
+    --panel: #0f182c;
+    --panel-2: #15223d;
+    --border: #23355c;
+    --text: #e6eefc;
+    --muted: #8ea3c9;
+    --accent: #4cc9f0;
+    --accent-2: #8a63ff;
+    --gold: #f5b74c;
+    --ok: #3cd070;
+    --warn: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 18% 0%, #142347 0%, var(--bg) 56%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 15, 31, 0.9);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .hdr-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  header h1 { font-size: 18px; font-weight: 700; color: #fff; }
+  header h1 span { color: var(--accent); }
+  .subtitle { font-size: 12px; color: var(--muted); }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav.tabs button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.16s ease;
+  }
+  nav.tabs button:hover { color: #fff; border-color: var(--accent); }
+  nav.tabs button.active {
+    background: linear-gradient(135deg, #1d3c74, #332773);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(76, 201, 240, 0.25);
+  }
+  nav.tabs button.new-tag::after {
+    content: "NEW";
+    font-size: 9px;
+    margin-left: 5px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: rgba(245, 183, 76, 0.2);
+    color: var(--gold);
+    border: 1px solid rgba(245, 183, 76, 0.45);
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 14px;
+    padding: 14px 22px 20px;
+    max-width: 1540px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 550px;
+  }
+  .stage-bar {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(76, 201, 240, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(76, 201, 240, 0.35);
+    white-space: nowrap;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    flex: 1;
+    display: block;
+    background: #050912;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
+  .side-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .panel-section { display: none; flex-direction: column; gap: 11px; }
+  .panel-section.active { display: flex; }
+  h2 { font-size: 15px; color: var(--accent); border-left: 3px solid var(--accent); padding-left: 8px; }
+  .desc { font-size: 12.5px; line-height: 1.62; color: #c5d3ec; }
+  .control-group {
+    background: rgba(8, 13, 26, 0.58);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 74px 1fr 48px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .slider-row label { color: var(--muted); font-weight: 600; }
+  .slider-row span { text-align: right; font-variant-numeric: tabular-nums; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; }
+  .btn.active { background: var(--accent); color: #061021; font-weight: 700; border-color: var(--accent); }
+  .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-box {
+    background: rgba(15, 25, 48, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .stat-box .k { font-size: 11px; color: var(--muted); }
+  .stat-box .v { font-size: 15px; font-weight: 700; color: var(--gold); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .formula {
+    font-family: Consolas, "Courier New", monospace;
+    background: #070c18;
+    border: 1px dashed #324a7a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    color: #9be7ff;
+    line-height: 1.5;
+  }
+  .tip {
+    font-size: 12px;
+    color: #a9e5bb;
+    background: rgba(60, 208, 112, 0.08);
+    border: 1px solid rgba(60, 208, 112, 0.28);
+    border-radius: 8px;
+    padding: 8px 10px;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-top">
+    <h1>多维空间交互实验室 v2.0 <span>0D → 4D · 非欧 · 相对论黑洞 · 5D紧致化 · 10D卡拉比-丘 · 高维悖论</span></h1>
+    <div class="subtitle">纯本地零依赖单文件 · 9 大全谱系可交互数学物理沙盒</div>
+  </div>
+  <nav class="tabs" id="tabBar">
+    <button class="active" data-tab="ladder">1. 维度阶梯(0D→4D)</button>
+    <button data-tab="polytope">2. 4D 六平面旋转</button>
+    <button data-tab="slice">3. 4D 超球截面</button>
+    <button data-tab="fractal">4. 分形维盒计数</button>
+    <button data-tab="hyperbolic">5. 双曲庞加莱圆盘</button>
+    <button class="new-tag" data-tab="blackhole">6. 黑洞时空弯曲</button>
+    <button class="new-tag" data-tab="kk5d">7. 5D 水管紧致化</button>
+    <button class="new-tag" data-tab="calabi">8. 10D 卡拉比-丘</button>
+    <button class="new-tag" data-tab="paradox">9. 高维橘子皮悖论</button>
+  </nav>
+</header>
+
+<main>
+  <section class="stage-card">
+    <div class="stage-bar">
+      <strong id="stageTitle">维度阶梯：从 0D 点到 4D 超立方体的拉伸演化</strong>
+      <span class="badge" id="stageBadge">拖拽画布可旋转 3D 观察视角</span>
+    </div>
+    <canvas id="canvas"></canvas>
+  </section>
+
+  <aside class="side-card">
+    <!-- TAB 1: LADDER -->
+    <div class="panel-section active" id="panel-ladder">
+      <h2>1. 维度阶梯（施莱夫利拉伸法）</h2>
+      <p class="desc">每升 1 维，就把当前图形沿着一根<b>与此前所有轴垂直</b>的新方向复制平移，并把对应顶点相连。切换 0D→4D，看顶点数如何按 2ⁿ 翻倍！</p>
+      <div class="control-group">
+        <div class="btn-row" id="ladderBtns">
+          <button class="btn" data-dim="0">0D 点</button>
+          <button class="btn" data-dim="1">1D 线段</button>
+          <button class="btn" data-dim="2">2D 正方形</button>
+          <button class="btn" data-dim="3">3D 立方体</button>
+          <button class="btn active" data-dim="4">4D 超立方体</button>
+        </div>
+        <div class="slider-row">
+          <label>自动旋转</label>
+          <input type="range" id="ladderSpeed" min="0" max="2" step="0.05" value="0.65" />
+          <span id="ladderSpeedVal">0.65</span>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">顶点数 V (2ⁿ)</div><div class="v" id="stV">16</div></div>
+        <div class="stat-box"><div class="k">棱/边数 E</div><div class="v" id="stE">32</div></div>
+        <div class="stat-box"><div class="k">正方形面数 F</div><div class="v" id="stF">24</div></div>
+        <div class="stat-box"><div class="k">立方体胞数 C</div><div class="v" id="stC">8</div></div>
+      </div>
+      <div class="formula" id="ladderFormula">N_k(n) = 2^(n-k) · C(n, k)<br>4D 欧拉示性数: V - E + F - C = 16 - 32 + 24 - 8 = 0</div>
+      <div class="tip"><b>脑内建模</b>：超立方体里外两个立方体在 4D 里其实一样大——里面那个只是沿 W 轴离你更远！</div>
+    </div>
+
+    <!-- TAB 2: 4D POLYTOPE -->
+    <div class="panel-section" id="panel-polytope">
+      <h2>2. 4D 空间六平面旋转引擎</h2>
+      <p class="desc">3D 只有 3 个旋转平面，而 4D 空间 SO(4) 拥有 <b>C(4,2) = 6 个独立旋转平面</b>！拖动 <b>XW / YW / ZW</b> 感受真正的“里外吞吐”第 4 维旋转。</p>
+      <div class="control-group">
+        <div class="btn-row" id="shapeBtns">
+          <button class="btn active" data-shape="tesseract">超立方体(8胞)</button>
+          <button class="btn" data-shape="cell16">正16胞体</button>
+          <button class="btn" data-shape="cell24">正24胞体(4D独有!)</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn active" id="btnProjPersp">透视投影</button>
+          <button class="btn" id="btnProjOrtho">正交投影</button>
+          <button class="btn active" id="btnAuto4D">自动双旋转</button>
+          <button class="btn" id="btnReset4D">归零</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="slider-row"><label>XY (3D)</label><input type="range" id="rXY" min="0" max="6.28" step="0.02" value="0.4" /><span id="vXY">0.40</span></div>
+        <div class="slider-row"><label>XZ (3D)</label><input type="range" id="rXZ" min="0" max="6.28" step="0.02" value="0.5" /><span id="vXZ">0.50</span></div>
+        <div class="slider-row"><label>YZ (3D)</label><input type="range" id="rYZ" min="0" max="6.28" step="0.02" value="0.2" /><span id="vYZ">0.20</span></div>
+        <div class="slider-row"><label style="color:#f5b74c">XW (4D)</label><input type="range" id="rXW" min="0" max="6.28" step="0.02" value="0.8" /><span id="vXW">0.80</span></div>
+        <div class="slider-row"><label style="color:#f5b74c">YW (4D)</label><input type="range" id="rYW" min="0" max="6.28" step="0.02" value="0.3" /><span id="vYW">0.30</span></div>
+        <div class="slider-row"><label style="color:#f5b74c">ZW (4D)</label><input type="range" id="rZW" min="0" max="6.28" step="0.02" value="0.0" /><span id="vZW">0.00</span></div>
+      </div>
+      <div class="formula" id="polyInfo">超立方体: 16 顶点 · 32 边 · 24 正方形面 · 8 立方体胞</div>
+      <div class="tip"><b>颜色编码</b>：亮青色靠近你（w&gt;0），紫红色远离你（w&lt;0）。</div>
+    </div>
+
+    <!-- TAB 3: CROSS SECTION -->
+    <div class="panel-section" id="panel-slice">
+      <h2>3. 平面国降维类比：4D 超球截面</h2>
+      <p class="desc">左：3D 球穿 2D 纸面，纸片人只见圆环胀缩。<br>右：4D 超球穿过我们的 3D 空间时，我们看到空中凭空冒出一个 <b>3D 球体</b>，长大再缩小消失！</p>
+      <div class="control-group">
+        <div class="slider-row">
+          <label>W 切片</label>
+          <input type="range" id="sliceW" min="-1.2" max="1.2" step="0.01" value="0" />
+          <span id="sliceWVal">0.00</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn active" id="btnSliceAnim">自动穿越</button>
+          <button class="btn" id="btnSliceCenter">定格中心(w=0)</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">第四维坐标 w</div><div class="v" id="stW">0.00</div></div>
+        <div class="stat-box"><div class="k">3D 截面半径 r(w)</div><div class="v" id="stR">1.00</div></div>
+      </div>
+      <div class="formula">4D 超球: x² + y² + z² + w² = R²<br>截面球半径: r(w) = √(R² − w²)</div>
+      <div class="tip"><b>脑内顿悟</b>：把时间轴当作第 4 维的播放进度条，这就是“CT 切片法”理解一切高维物体的核心心法。</div>
+    </div>
+
+    <!-- TAB 4: FRACTAL -->
+    <div class="panel-section" id="panel-fractal">
+      <h2>4. 分形维与实时盒计数计算器</h2>
+      <p class="desc">维度不一定是整数！系统用不同尺寸的网格 ε 实时覆盖分形，按对数斜率现场算出它的非整数维度。</p>
+      <div class="control-group">
+        <div class="btn-row" id="fracBtns">
+          <button class="btn active" data-frac="sierpinski">谢尔宾斯基(1.585D)</button>
+          <button class="btn" data-frac="koch">科赫雪花(1.262D)</button>
+        </div>
+        <div class="slider-row"><label>迭代阶数</label><input type="range" id="fracIter" min="1" max="6" step="1" value="5" /><span id="fracIterVal">5</span></div>
+        <div class="slider-row"><label>网格边长</label><input type="range" id="fracGrid" min="8" max="64" step="8" value="24" /><span id="fracGridVal">24px</span></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">理论豪斯多夫维</div><div class="v" id="stFracTheory">1.5850</div></div>
+        <div class="stat-box"><div class="k">多尺度盒计数拟合</div><div class="v" id="stFracMeas">1.58</div></div>
+        <div class="stat-box"><div class="k">命中盒数 N(ε)</div><div class="v" id="stFracHits">-</div></div>
+        <div class="stat-box"><div class="k">总网格数</div><div class="v" id="stFracTotal">-</div></div>
+      </div>
+      <div class="formula" id="fracFormula">D = ln(3) / ln(2) ≈ 1.5850<br>D_box = 斜率[ ln N(ε) vs ln(1/ε) ]</div>
+      <div class="tip"><b>视觉直觉</b>：尺子缩小一半，1D 线命中数×2，2D 面×4，谢尔宾斯基三角恰好 ×3（维度卡在 1 和 2 之间）。</div>
+    </div>
+
+    <!-- TAB 5: HYPERBOLIC -->
+    <div class="panel-section" id="panel-hyperbolic">
+      <h2>5. 非欧双曲空间（庞加莱圆盘）</h2>
+      <p class="desc">负曲率（K&lt;0）双曲平面中，三角形内角和 &lt; 180°，圆周长随半径指数爆炸！按住圆盘拖拽漫游。</p>
+      <div class="control-group">
+        <div class="btn-row" id="hypBtns">
+          <button class="btn active" data-pq="7,3">{7,3} 七边形</button>
+          <button class="btn" data-pq="5,4">{5,4} 五边形</button>
+          <button class="btn" data-pq="4,5">{4,5} 四边形</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="btnHypReset">回到圆心</button>
+          <button class="btn" id="btnHypAuto">漫游漂移</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">施莱夫利符号</div><div class="v" id="stPQ">{7, 3}</div></div>
+        <div class="stat-box"><div class="k">高斯曲率</div><div class="v">K &lt; 0</div></div>
+      </div>
+      <div class="formula">双曲判据: (p − 2)(q − 2) &gt; 4<br>莫比乌斯平移: T_a(z) = (z + a)/(1 + ā·z)</div>
+      <div class="tip"><b>脑内建模</b>：越靠近边界的多边形看起来越小，但在双曲内蕴几何里它们其实<b>大小完全相等</b>！</div>
+    </div>
+
+    <!-- TAB 6 [NEW]: BLACK HOLE GEODESIC RAYTRACER -->
+    <div class="panel-section" id="panel-blackhole">
+      <h2>6. 广义相对论：史瓦西黑洞光线弯曲</h2>
+      <p class="desc">真实数值求解广义相对论史瓦西度规<b>零测地线方程</b>！左侧发射一束平行光子掠过黑洞：看光线如何因 3+1 维时空弯曲发生偏折、绕光子球（1.5 r_s）转圈、甚至被事件视界（r_s）吞噬！</p>
+      <div class="control-group">
+        <div class="slider-row"><label>史瓦西半径</label><input type="range" id="bhMass" min="22" max="75" step="1" value="44" /><span id="bhMassVal">44</span></div>
+        <div class="slider-row"><label>光线束数</label><input type="range" id="bhRays" min="11" max="45" step="2" value="27" /><span id="bhRaysVal">27</span></div>
+        <div class="slider-row"><label>发射偏心</label><input type="range" id="bhSpread" min="120" max="280" step="5" value="210" /><span id="bhSpreadVal">210</span></div>
+        <div class="btn-row">
+          <button class="btn active" id="btnBhGrid">时空凹陷网格</button>
+          <button class="btn active" id="btnBhPhotons">动态光子脉冲</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">事件视界 r_s</div><div class="v" id="stRs">1.00 r_s</div></div>
+        <div class="stat-box"><div class="k">光子球半径</div><div class="v" id="stRph">1.50 r_s</div></div>
+        <div class="stat-box"><div class="k">临界瞄准距 b_c</div><div class="v" id="stBc">2.598 r_s</div></div>
+        <div class="stat-box"><div class="k">被吞噬光线比例</div><div class="v" id="stCap">-</div></div>
+      </div>
+      <div class="formula">广义相对论光线轨迹 (u = 1/r):<br>d²u/dφ² + u = (3/2)·r_s·u²<br>临界俘获: b_c = (3√3/2)·r_s ≈ 2.598 r_s</div>
+      <div class="tip"><b>互动玩法</b>：在画布上直接<b>拖动黑洞位置</b>！观察红光（被吞噬）、金光（绕光子球强偏折形成爱因斯坦环）与青光（弱引力透镜）的临界分界线！</div>
+    </div>
+
+    <!-- TAB 7 [NEW]: 5D KALUZA-KLEIN COMPACTIFICATION -->
+    <div class="panel-section" id="panel-kk5d">
+      <h2>7. 5D 卡鲁扎-克莱因“花园水管”紧致化</h2>
+      <p class="desc">为什么额外维可能存在却看不见？拖动下方<b>“观测放大倍率”</b>：远看是一根 1D 直线，放大到普朗克/微观尺度，每一点竟然都卷曲着一个第 5 维圆环 S¹！</p>
+      <div class="control-group">
+        <div class="slider-row"><label>放大倍率</label><input type="range" id="kkZoom" min="0" max="1" step="0.01" value="0.55" /><span id="kkZoomVal">55%</span></div>
+        <div class="slider-row"><label>KK 谐波 n</label><input type="range" id="kkMode" min="0" max="4" step="1" value="1" /><span id="kkModeVal">n=1</span></div>
+        <div class="btn-row">
+          <button class="btn" id="btnKkFar">远观 (1D宏观)</button>
+          <button class="btn" id="btnKkMid">中景 (水管显现)</button>
+          <button class="btn" id="btnKkClose">微距 (S¹圆环驻波)</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">有效感知维数</div><div class="v" id="stKkDim">2D 管面</div></div>
+        <div class="stat-box"><div class="k">KK 激发质量 m_n</div><div class="v" id="stKkMass">1 · ℏ/(Rc)</div></div>
+      </div>
+      <div class="formula">时空结构: M₄ × S¹（圆环半径 R）<br>绕第5维量子驻波: p₅ = nℏ/R ⇒ m_n = nℏ/(Rc)<br>n=0 无质量光子/引力子；n≥1 重 KK 激发态</div>
+      <div class="tip"><b>脑内建模</b>：黄色螺旋光点代表沿第 5 维绕圈的动量——在卡鲁扎-克莱因理论中，宏观 4D 观测者看到的“电荷”，本质就是粒子在隐藏圆环上的绕圈速度！</div>
+    </div>
+
+    <!-- TAB 8 [NEW]: 10D STRING / 6D CALABI-YAU MANIFOLD -->
+    <div class="panel-section" id="panel-calabi">
+      <h2>8. 10D 超弦：6D 卡拉比-丘流形投影</h2>
+      <p class="desc">超弦理论要求 9+1=10 维，多出的 6 个空间维在每个时空点处卷曲成 <b>卡拉比-丘（Calabi-Yau）流形</b>。本画布实时绘制经典五次复曲面 z₁ⁿ + z₂ⁿ = 1 的 3D 截面投影！</p>
+      <div class="control-group">
+        <div class="slider-row"><label>流形阶数 n</label><input type="range" id="cyN" min="2" max="6" step="1" value="5" /><span id="cyNVal">n=5</span></div>
+        <div class="slider-row"><label>高维相位 α</label><input type="range" id="cyAlpha" min="0" max="3.14" step="0.02" value="0.65" /><span id="cyAlphaVal">0.65</span></div>
+        <div class="btn-row">
+          <button class="btn active" id="btnCyAuto">自动旋转</button>
+          <button class="btn" id="btnCyWire">切换线框/渐变面</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">复曲面族</div><div class="v" id="stCyEq">z₁⁵ + z₂⁵ = 1</div></div>
+        <div class="stat-box"><div class="k">拓扑分支数</div><div class="v" id="stCyPatch">25 片</div></div>
+      </div>
+      <div class="formula">超弦临界维: (3/2)D − 15 = 0 ⇒ D = 10<br>五次卡拉比-丘截面: z₁ⁿ + z₂ⁿ = 1 (z₁,z₂ ∈ ℂ)<br>x=Re(z₁), y=Re(z₂), z=cos(α)Im(z₁)+sin(α)Im(z₂)</div>
+      <div class="tip"><b>纤维丛直觉</b>：不要想象 10 根垂直轴——想象宏观宇宙是一张平地毯，地毯每个节点里都藏着一只像画面这样精巧的微观“折纸流形”（🔬理论假说，尚无直接实验证实）。</div>
+    </div>
+
+    <!-- TAB 9 [NEW]: HIGH-DIM ORANGE PEEL PARADOX -->
+    <div class="panel-section" id="panel-paradox">
+      <h2>9. 高维数据空间：橘子皮悖论 & 正交爆炸</h2>
+      <p class="desc">直观感受 100 维空间有多反直觉！拖动维度 <b>d</b>，同时观察三大高维奇观：①超球体积几乎 100% 挤在外皮；②单位超球体积在 5D 见顶后暴跌归零；③随机两向量几乎必然垂直（90°）！</p>
+      <div class="control-group">
+        <div class="slider-row"><label>空间维数 d</label><input type="range" id="pxDim" min="2" max="150" step="1" value="50" /><span id="pxDimVal">50D</span></div>
+        <div class="slider-row"><label>表皮厚度 ε</label><input type="range" id="pxEps" min="0.02" max="0.25" step="0.01" value="0.10" /><span id="pxEpsVal">10%</span></div>
+        <div class="btn-row">
+          <button class="btn" data-pdim="3">3D(日常)</button>
+          <button class="btn" data-pdim="5">5D(体积峰值!)</button>
+          <button class="btn" data-pdim="20">20D</button>
+          <button class="btn" data-pdim="100">100D(AI向量)</button>
+        </div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="k">表皮占总体积</div><div class="v" id="stPxPeel">99.48%</div></div>
+        <div class="stat-box"><div class="k">单位球体积 V_d(1)</div><div class="v" id="stPxVol">1.7e-13</div></div>
+        <div class="stat-box"><div class="k">随机两向量夹角均值</div><div class="v" id="stPxAng">90.0°</div></div>
+        <div class="stat-box"><div class="k">夹角标准差 σ</div><div class="v" id="stPxStd">8.1°</div></div>
+      </div>
+      <div class="formula">表皮占比 = 1 − (1 − ε)^d<br>单位超球体积 V_d(1) = π^(d/2) / Γ(d/2 + 1)</div>
+      <div class="tip"><b>工程意义</b>：这就是机器学习与大模型 Embedding 中“维度灾难”的几何本质——高维空间极其空旷，必须靠 UMAP/TDA 找寻隐藏低维流形！</div>
+    </div>
+  </aside>
+</main>
+
+<script>
+(() => {
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let W = 800, H = 560, DPR = window.devicePixelRatio || 1;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(320, rect.width);
+    H = Math.max(320, rect.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  let activeTab = 'ladder';
+  let t = 0;
+  let viewYaw = 0.55, viewPitch = 0.32;
+  let dragging = false, lastX = 0, lastY = 0;
+
+  // Tab 1~5 状态
+  let ladderDim = 4, ladderSpeed = 0.65;
+  let polyShape = 'tesseract', projMode = 'persp', auto4D = true;
+  const rot4 = { XY: 0.4, XZ: 0.5, YZ: 0.2, XW: 0.8, YW: 0.3, ZW: 0.0 };
+  let sliceW = 0.0, sliceAnim = true;
+  let fracType = 'sierpinski', fracIter = 5, fracGrid = 24, fracCacheKey = '';
+  let fracStats = { theory: 1.585, meas: 1.58, hits: 0, total: 0, hitCells: [] };
+  let hypP = 7, hypQ = 3, hypOffset = { re: 0, im: 0 }, hypAuto = false, hypPolys = [];
+
+  // Tab 6 黑洞状态
+  let bhX = 0.56, bhY = 0.50; // 归一化坐标
+  let bhRs = 44, bhRayCount = 27, bhSpread = 210;
+  let bhShowGrid = true, bhShowPhotons = true;
+
+  // Tab 7 5D 水管状态
+  let kkZoom = 0.55, kkMode = 1;
+
+  // Tab 8 卡拉比-丘状态
+  let cyN = 5, cyAlpha = 0.65, cyAuto = true, cyWire = false;
+  let cyMeshCacheKey = '', cyPatches = [];
+
+  // Tab 9 高维悖论状态
+  let pxDim = 50, pxEps = 0.10, pxSampleKey = '', pxAngles = [];
+
+  // ---- 基础几何辅助 ----
+  function drawSubtleGrid() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(76, 201, 240, 0.045)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function makeHypercube(dim) {
+    if (dim === 0) return { verts: [[0,0,0,0]], edges: [] };
+    const count = 1 << dim, verts = [], edges = [];
+    for (let i = 0; i < count; i++) {
+      const v = [0,0,0,0];
+      for (let d = 0; d < dim; d++) v[d] = (i & (1 << d)) ? 1 : -1;
+      verts.push(v);
+    }
+    for (let i = 0; i < count; i++)
+      for (let d = 0; d < dim; d++) { const j = i ^ (1 << d); if (i < j) edges.push([i, j]); }
+    return { verts, edges };
+  }
+  function make16Cell() {
+    const verts = [], edges = [];
+    for (let d = 0; d < 4; d++) for (const s of [-1.45, 1.45]) { const v=[0,0,0,0]; v[d]=s; verts.push(v); }
+    for (let i = 0; i < verts.length; i++)
+      for (let j = i + 1; j < verts.length; j++) if (Math.floor(i/2) !== Math.floor(j/2)) edges.push([i,j]);
+    return { verts, edges };
+  }
+  function make24Cell() {
+    const verts = [], edges = [];
+    for (let a = 0; a < 4; a++) for (let b = a+1; b < 4; b++)
+      for (const sa of [-1,1]) for (const sb of [-1,1]) { const v=[0,0,0,0]; v[a]=sa; v[b]=sb; verts.push(v); }
+    for (let i = 0; i < verts.length; i++)
+      for (let j = i + 1; j < verts.length; j++) {
+        let d2 = 0; for (let k = 0; k < 4; k++) d2 += (verts[i][k]-verts[j][k])**2;
+        if (Math.abs(d2 - 2) < 1e-4) edges.push([i,j]);
+      }
+    return { verts, edges };
+  }
+  const POLY_DATA = { tesseract: makeHypercube(4), cell16: make16Cell(), cell24: make24Cell() };
+  const LADDER_CACHE = [0,1,2,3,4].map(d => makeHypercube(d));
+
+  function rotate4DPoint(p, r) {
+    let [x, y, z, w] = p;
+    const rot = (a, b, ang) => { const c=Math.cos(ang), s=Math.sin(ang); return [a*c-b*s, a*s+b*c]; };
+    [x,y]=rot(x,y,r.XY); [x,z]=rot(x,z,r.XZ); [y,z]=rot(y,z,r.YZ);
+    [x,w]=rot(x,w,r.XW); [y,w]=rot(y,w,r.YW); [z,w]=rot(z,w,r.ZW);
+    return [x,y,z,w];
+  }
+  function project4to2(p4, mode, scale, yaw, pitch) {
+    const [x,y,z,w] = p4;
+    const d4 = 3.2, f4 = mode === 'persp' ? d4/(d4-w) : 0.85;
+    let x3=x*f4, y3=y*f4, z3=z*f4;
+    const cy=Math.cos(yaw), sy=Math.sin(yaw);
+    let tx=x3*cy-z3*sy, tz=x3*sy+z3*cy; x3=tx; z3=tz;
+    const cp=Math.cos(pitch), sp=Math.sin(pitch);
+    let ty=y3*cp-z3*sp; tz=y3*sp+z3*cp; y3=ty; z3=tz;
+    const d3=4.5, f3=d3/(d3-z3);
+    return { sx: W*0.5 + x3*f3*scale, sy: H*0.5 - y3*f3*scale, z3, w, depth: f3*f4 };
+  }
+  function wColor(w, a=0.9) {
+    const u = Math.max(0, Math.min(1, (w + 1.5)/3.0));
+    return `rgba(${Math.round(215*(1-u)+76*u)},${Math.round(70*(1-u)+215*u)},${Math.round(235*(1-u)+250*u)},${a})`;
+  }
+
+  function drawPolytopeScene(geom, angles, mode) {
+    ctx.clearRect(0,0,W,H); drawSubtleGrid();
+    const scale = Math.min(W,H)*0.175;
+    const pts = geom.verts.map(v => project4to2(rotate4DPoint(v, angles), mode, scale, viewYaw, viewPitch));
+    const se = geom.edges.map(([i,j]) => ({ i, j, z: (pts[i].z3+pts[j].z3)*0.5 })).sort((a,b)=>a.z-b.z);
+    for (const e of se) {
+      const a=pts[e.i], b=pts[e.j];
+      const g = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
+      g.addColorStop(0, wColor(a.w, 0.85)); g.addColorStop(1, wColor(b.w, 0.85));
+      ctx.strokeStyle = g;
+      ctx.lineWidth = Math.max(1.2, 2.2*((a.depth+b.depth)*0.5));
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+    }
+    for (const p of [...pts].sort((a,b)=>a.z3-b.z3)) {
+      const rad = Math.max(3, 5.2*p.depth);
+      ctx.fillStyle = wColor(p.w, 1);
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, rad, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+
+  // ---- Tab 3: 4D 截面 ----
+  function drawSliceScene() {
+    ctx.clearRect(0,0,W,H); drawSubtleGrid();
+    const R=1.0, inside=Math.abs(sliceW)<R, r=inside?Math.sqrt(Math.max(0,R*R-sliceW*sliceW)):0;
+    const lx=W*0.27, rx=W*0.73, cy=H*0.52, pixR=Math.min(W*0.16,H*0.28);
+    ctx.strokeStyle='rgba(142,163,201,0.25)'; ctx.setLineDash([6,6]);
+    ctx.beginPath(); ctx.moveTo(W*0.5,24); ctx.lineTo(W*0.5,H-24); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#e6eefc'; ctx.font='bold 14px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText('类比①：3D 球穿过 2D 平面国', lx, 34);
+    ctx.fillText('类比②：4D 超球穿过我们的 3D 空间', rx, 34);
+
+    ctx.fillStyle='rgba(76,201,240,0.12)'; ctx.strokeStyle='#4cc9f0'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(lx-pixR*1.45,cy+26); ctx.lineTo(lx-pixR*0.95,cy-26);
+    ctx.lineTo(lx+pixR*1.45,cy-26); ctx.lineTo(lx+pixR*0.95,cy+26);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    const ballY = cy - sliceW*pixR;
+    const gL = ctx.createRadialGradient(lx-pixR*0.3,ballY-pixR*0.3,pixR*0.1,lx,ballY,pixR);
+    gL.addColorStop(0,'rgba(155,231,255,0.65)'); gL.addColorStop(1,'rgba(67,97,238,0.22)');
+    ctx.fillStyle=gL; ctx.strokeStyle='rgba(155,231,255,0.6)';
+    ctx.beginPath(); ctx.arc(lx,ballY,pixR,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    if (r>0.005) {
+      ctx.strokeStyle='#f5b74c'; ctx.fillStyle='rgba(245,183,76,0.25)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(lx,cy,r*pixR,r*pixR*0.28,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle='#8ea3c9'; ctx.font='12px "Microsoft YaHei"';
+    ctx.fillText(inside?`2D 纸片人看到半径 r=${r.toFixed(2)} 的圆环`:'球在平面外：纸片人什么都看不见！', lx, H-28);
+
+    ctx.strokeStyle='rgba(142,163,201,0.22)'; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.arc(rx,cy,pixR,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    if (r>0.005) {
+      const rr=r*pixR;
+      const gR=ctx.createRadialGradient(rx-rr*0.35,cy-rr*0.35,rr*0.08,rx,cy,rr);
+      gR.addColorStop(0,'#a6f4ff'); gR.addColorStop(0.55,'#4361ee'); gR.addColorStop(1,'#1d1145');
+      ctx.fillStyle=gR; ctx.beginPath(); ctx.arc(rx,cy,rr,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=1;
+      for (let lat=-2;lat<=2;lat++) {
+        const ly=cy+(lat/3)*rr, lr=Math.sqrt(Math.max(0,rr*rr-(ly-cy)**2));
+        ctx.beginPath(); ctx.ellipse(rx,ly,lr,lr*0.25,0,0,Math.PI*2); ctx.stroke();
+      }
+      for (let lon=0;lon<4;lon++) {
+        const ang=lon*Math.PI/4+t*0.4;
+        ctx.beginPath(); ctx.ellipse(rx,cy,Math.abs(Math.cos(ang))*rr,rr,0,0,Math.PI*2); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle='#f5b74c'; ctx.font='bold 14px "Microsoft YaHei"';
+      ctx.fillText('（空无一物：超球在 W 轴之外）', rx, cy);
+    }
+    ctx.fillStyle='#8ea3c9'; ctx.font='12px "Microsoft YaHei"';
+    ctx.fillText(inside?`3D 人类看到凭空出现的球体 r=${r.toFixed(2)}`:'|w| > R：超球尚未触碰我们的 3D 空间', rx, H-28);
+    document.getElementById('stW').textContent = sliceW.toFixed(2);
+    document.getElementById('stR').textContent = r.toFixed(2);
+  }
+
+  // ---- Tab 4: 分形维 ----
+  function generateFractalSegments(type, iter, cx, cy, size) {
+    const segs = [];
+    if (type === 'sierpinski') {
+      const h = size*Math.sqrt(3)/2;
+      const p1=[cx,cy-h*0.58], p2=[cx-size*0.5,cy+h*0.42], p3=[cx+size*0.5,cy+h*0.42];
+      const rec = (a,b,c,d) => {
+        if (d===0) { segs.push([a,b],[b,c],[c,a]); return; }
+        const ab=[(a[0]+b[0])/2,(a[1]+b[1])/2], bc=[(b[0]+c[0])/2,(b[1]+c[1])/2], ca=[(c[0]+a[0])/2,(c[1]+a[1])/2];
+        rec(a,ab,ca,d-1); rec(ab,b,bc,d-1); rec(ca,bc,c,d-1);
+      };
+      rec(p1,p2,p3,iter);
+    } else {
+      const r=size*0.46, pts=[];
+      for (let i=0;i<3;i++) { const ang=-Math.PI/2+i*2*Math.PI/3; pts.push([cx+r*Math.cos(ang),cy+r*Math.sin(ang)]); }
+      const koch=(a,b,d)=>{
+        if (d===0){segs.push([a,b]);return;}
+        const dx=b[0]-a[0], dy=b[1]-a[1], p1=[a[0]+dx/3,a[1]+dy/3], p3=[a[0]+2*dx/3,a[1]+2*dy/3];
+        const ang=Math.atan2(dy,dx)-Math.PI/3, len=Math.hypot(dx,dy)/3;
+        const p2=[p1[0]+len*Math.cos(ang), p1[1]+len*Math.sin(ang)];
+        koch(a,p1,d-1); koch(p1,p2,d-1); koch(p2,p3,d-1); koch(p3,b,d-1);
+      };
+      const k=Math.min(iter,5); koch(pts[0],pts[1],k); koch(pts[1],pts[2],k); koch(pts[2],pts[0],k);
+    }
+    return segs;
+  }
+  function countBoxes(segs, cell) {
+    const hit=new Set();
+    for (const [a,b] of segs) {
+      const dist=Math.hypot(b[0]-a[0],b[1]-a[1]), steps=Math.max(1,Math.ceil(dist/(cell*0.35)));
+      for (let s=0;s<=steps;s++) {
+        const u=s/steps;
+        hit.add(`${Math.floor((a[0]+(b[0]-a[0])*u)/cell)},${Math.floor((a[1]+(b[1]-a[1])*u)/cell)}`);
+      }
+    }
+    return hit;
+  }
+  function drawFractalScene() {
+    const size=Math.min(W,H)*0.78;
+    const key=`${fracType}_${fracIter}_${fracGrid}_${Math.round(W)}_${Math.round(H)}`;
+    const segs=generateFractalSegments(fracType,fracIter,W*0.5,H*0.52,size);
+    if (key !== fracCacheKey) {
+      fracCacheKey=key;
+      const scales=[8,12,16,24,32,48], xs=[], ys=[];
+      for (const sc of scales) { xs.push(Math.log(1/sc)); ys.push(Math.log(Math.max(1,countBoxes(segs,sc).size))); }
+      const mx=xs.reduce((a,b)=>a+b,0)/xs.length, my=ys.reduce((a,b)=>a+b,0)/ys.length;
+      let num=0, den=0; for(let i=0;i<xs.length;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; }
+      const slope=den>0?num/den:0;
+      const curSet=countBoxes(segs,fracGrid);
+      const hitCells=Array.from(curSet).map(s=>s.split(',').map(Number));
+      const theory=fracType==='sierpinski'?Math.log(3)/Math.log(2):Math.log(4)/Math.log(3);
+      const total=Math.ceil(W/fracGrid)*Math.ceil(H/fracGrid);
+      fracStats={theory,meas:slope,hits:hitCells.length,total,hitCells};
+      document.getElementById('stFracTheory').textContent=theory.toFixed(4);
+      document.getElementById('stFracMeas').textContent=slope.toFixed(3);
+      document.getElementById('stFracHits').textContent=hitCells.length;
+      document.getElementById('stFracTotal').textContent=total;
+      document.getElementById('fracFormula').innerHTML = fracType==='sierpinski'
+        ? '谢尔宾斯基三角: D = ln(3)/ln(2) ≈ 1.5850<br>D_box = 斜率[ ln N(ε) vs ln(1/ε) ]'
+        : '科赫雪花曲线: D = ln(4)/ln(3) ≈ 1.2619<br>D_box = 斜率[ ln N(ε) vs ln(1/ε) ]';
+    }
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(245,183,76,0.16)'; ctx.strokeStyle='rgba(245,183,76,0.38)'; ctx.lineWidth=0.8;
+    for (const [gx,gy] of fracStats.hitCells) { ctx.fillRect(gx*fracGrid,gy*fracGrid,fracGrid,fracGrid); ctx.strokeRect(gx*fracGrid,gy*fracGrid,fracGrid,fracGrid); }
+    ctx.strokeStyle='#4cc9f0'; ctx.lineWidth=fracIter>=5?1.1:1.8;
+    ctx.beginPath(); for (const [a,b] of segs) { ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); } ctx.stroke();
+  }
+
+  // ---- Tab 5: 双曲圆盘 ----
+  const cAdd=(a,b)=>({re:a.re+b.re,im:a.im+b.im});
+  const cMul=(a,b)=>({re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re});
+  const cConj=(a)=>({re:a.re,im:-a.im});
+  const cDiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d};};
+  const cAbs2=(a)=>a.re*a.re+a.im*a.im;
+  const mobius=(z,a)=>cDiv(cAdd(z,a),cAdd({re:1,im:0},cMul(cConj(a),z)));
+  function reflectGeod(z, p1, p2) {
+    const cross=p1.re*p2.im-p1.im*p2.re;
+    if (Math.abs(cross)<1e-6) {
+      const ang=Math.atan2(p2.im-p1.im,p2.re-p1.re), c2=Math.cos(2*ang), s2=Math.sin(2*ang);
+      return {re:z.re*c2+z.im*s2, im:z.re*s2-z.im*c2};
+    }
+    const d1=(1+cAbs2(p1))/2, d2=(1+cAbs2(p2))/2;
+    const cx=(d1*p2.im-d2*p1.im)/cross, cy=(p1.re*d2-p2.re*d1)/cross;
+    const r2=cx*cx+cy*cy-1, dx=z.re-cx, dy=z.im-cy, k=r2/(dx*dx+dy*dy);
+    return {re:cx+dx*k, im:cy+dy*k};
+  }
+  function buildHyperbolicTiling(p,q) {
+    const r0=Math.sqrt(Math.cos(Math.PI/p+Math.PI/q)/Math.cos(Math.PI/p-Math.PI/q));
+    const center=[]; for(let i=0;i<p;i++){const a=2*Math.PI*i/p; center.push({re:r0*Math.cos(a),im:r0*Math.sin(a)});}
+    const polys=[{verts:center,depth:0}], vis=new Set(['0,0']), qList=[{verts:center,depth:0}];
+    while(qList.length && polys.length<220) {
+      const cur=qList.shift(); if (cur.depth>=3) continue;
+      for(let i=0;i<p;i++){
+        const a=cur.verts[i], b=cur.verts[(i+1)%p];
+        const nv=cur.verts.map(v=>reflectGeod(v,a,b));
+        let gx=0,gy=0; for(const v of nv){gx+=v.re;gy+=v.im;} gx/=p; gy/=p;
+        if (gx*gx+gy*gy>0.96) continue;
+        const key=`${Math.round(gx*45)},${Math.round(gy*45)}`;
+        if(!vis.has(key)){ vis.add(key); const item={verts:nv,depth:cur.depth+1}; polys.push(item); qList.push(item); if(polys.length>=220) break; }
+      }
+    }
+    return polys;
+  }
+  function drawHyperbolicScene() {
+    ctx.clearRect(0,0,W,H);
+    const cx=W*0.5, cy=H*0.5, rad=Math.min(W,H)*0.43;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.fillStyle='#091226'; ctx.fill(); ctx.clip();
+    for (const poly of hypPolys) {
+      const tr=poly.verts.map(v=>mobius(v,hypOffset));
+      ctx.beginPath();
+      tr.forEach((p,i)=>{const sx=cx+p.re*rad, sy=cy-p.im*rad; i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);});
+      ctx.closePath();
+      const hue=195+(poly.depth%2)*55;
+      ctx.fillStyle=`hsla(${hue},72%,${poly.depth%2===0?22:34}%,0.72)`;
+      ctx.strokeStyle='rgba(130,225,255,0.75)'; ctx.lineWidth=1.1; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle='#4cc9f0'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(cx,cy,rad,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#8ea3c9'; ctx.font='12px "Microsoft YaHei"'; ctx.textAlign='center';
+    ctx.fillText('按住圆盘拖拽漫游：每块多边形在双曲空间面积完全相等，越靠圆周表示走向无穷远', cx, H-15);
+  }
+
+  // ---- Tab 6 [NEW]: 广义相对论黑洞测地线光线追踪 ----
+  function drawBlackHoleScene() {
+    ctx.clearRect(0,0,W,H);
+    const cx = W * bhX, cy = H * bhY;
+    const rs = bhRs;
+    const rph = 1.5 * rs;
+    const bc = 2.598076 * rs;
+
+    // 1. 可选：引力凹陷变形时空网格
+    if (bhShowGrid) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(76, 201, 240, 0.13)';
+      ctx.lineWidth = 1;
+      const step = 32;
+      const warp = (px, py) => {
+        const dx = px - cx, dy = py - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < rs * 0.6) return [cx, cy];
+        const pull = (rs * rs * 0.85) / (dist + rs * 0.45);
+        return [px - (dx / dist) * pull, py - (dy / dist) * pull];
+      };
+      for (let gx = 0; gx <= W; gx += step) {
+        ctx.beginPath();
+        for (let gy = 0; gy <= H; gy += 12) {
+          const [wx, wy] = warp(gx, gy);
+          gy === 0 ? ctx.moveTo(wx, wy) : ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      }
+      for (let gy = 0; gy <= H; gy += step) {
+        ctx.beginPath();
+        for (let gx = 0; gx <= W; gx += 12) {
+          const [wx, wy] = warp(gx, gy);
+          gx === 0 ? ctx.moveTo(wx, wy) : ctx.lineTo(wx, wy);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. 光子球虚线 & 临界俘获虚线
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = 'rgba(245, 183, 76, 0.48)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(cx, cy, rph, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 107, 107, 0.25)';
+    ctx.beginPath(); ctx.arc(cx, cy, bc, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+
+    // 3. 数值 RK4 积分广义相对论史瓦西零测地线: d²r/dt² 极坐标等价形式
+    // 精确有效势：a = -1.5 * rs * h^2 / r^5 * r_vec (其中 h = |r x v|，光速 c=1)
+    let capturedCount = 0;
+    const startX = 28;
+    for (let i = 0; i < bhRayCount; i++) {
+      const frac = bhRayCount === 1 ? 0 : (i / (bhRayCount - 1)) * 2 - 1;
+      const y0 = cy + frac * bhSpread;
+      let x = startX - cx, y = y0 - cy;
+      let vx = 1.0, vy = 0.0;
+      const h = x * vy - y * vx; // 比角动量守恒 (等于瞄准距 b)
+      const h2 = h * h;
+
+      const pts = [[x + cx, y + cy]];
+      let captured = false;
+      let minR = Math.hypot(x, y);
+      const dt = 3.2;
+
+      const accel = (rx, ry) => {
+        const r2 = rx * rx + ry * ry;
+        const r5 = r2 * r2 * Math.sqrt(r2);
+        const k = -1.5 * rs * h2 / (r5 + 1e-6);
+        return [k * rx, k * ry];
+      };
+
+      for (let step = 0; step < 360; step++) {
+        const [ax1, ay1] = accel(x, y);
+        const x2 = x + 0.5*dt*vx, y2 = y + 0.5*dt*vy;
+        const vx2 = vx + 0.5*dt*ax1, vy2 = vy + 0.5*dt*ay1;
+        const [ax2, ay2] = accel(x2, y2);
+        const x3 = x + 0.5*dt*vx2, y3 = y + 0.5*dt*vy2;
+        const vx3 = vx + 0.5*dt*ax2, vy3 = vy + 0.5*dt*ay2;
+        const [ax3, ay3] = accel(x3, y3);
+        const x4 = x + dt*vx3, y4 = y + dt*vy3;
+        const vx4 = vx + dt*ax3, vy4 = vy + dt*ay3;
+        const [ax4, ay4] = accel(x4, y4);
+
+        x += (dt/6)*(vx + 2*vx2 + 2*vx3 + vx4);
+        y += (dt/6)*(vy + 2*vy2 + 2*vy3 + vy4);
+        vx += (dt/6)*(ax1 + 2*ax2 + 2*ax3 + ax4);
+        vy += (dt/6)*(ay1 + 2*ay2 + 2*ay3 + ay4);
+
+        const r = Math.hypot(x, y);
+        if (r < minR) minR = r;
+        pts.push([x + cx, y + cy]);
+        if (r <= rs * 1.01) { captured = true; break; }
+        if (x + cx < -40 || x + cx > W + 40 || y + cy < -40 || y + cy > H + 40) break;
+      }
+
+      if (captured) capturedCount++;
+      const strongBend = !captured && minR < bc * 1.15;
+      ctx.strokeStyle = captured
+        ? 'rgba(255, 92, 114, 0.85)'
+        : (strongBend ? 'rgba(245, 183, 76, 0.92)' : 'rgba(76, 201, 240, 0.72)');
+      ctx.lineWidth = strongBend ? 2.0 : 1.4;
+      ctx.beginPath();
+      for (let k = 0; k < pts.length; k++) k === 0 ? ctx.moveTo(pts[k][0], pts[k][1]) : ctx.lineTo(pts[k][0], pts[k][1]);
+      ctx.stroke();
+
+      // 动态光子脉冲
+      if (bhShowPhotons && pts.length > 4) {
+        const pIdx = Math.floor((t * 75 + i * 7) % pts.length);
+        const [px, py] = pts[pIdx];
+        ctx.fillStyle = captured ? '#ff9aa8' : (strongBend ? '#ffe394' : '#c4f5ff');
+        ctx.beginPath(); ctx.arc(px, py, 2.7, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 4. 绘制黑洞吸积光晕与纯黑事件视界
+    const halo = ctx.createRadialGradient(cx, cy, rs * 0.95, cx, cy, rs * 2.1);
+    halo.addColorStop(0, 'rgba(255, 175, 65, 0.85)');
+    halo.addColorStop(0.32, 'rgba(245, 110, 40, 0.28)');
+    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, rs * 2.1, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#000000';
+    ctx.strokeStyle = '#ffbb55';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, rs, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // 标注
+    ctx.fillStyle = '#ffe394'; ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    ctx.fillText('事件视界 r_s', cx, cy + 4);
+    ctx.fillStyle = 'rgba(245,183,76,0.9)'; ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillText('光子球 1.5 r_s', cx, cy - rph - 6);
+    ctx.fillStyle = '#8ea3c9';
+    ctx.fillText('红线=落入视界被吞噬 | 金线=强引力透镜/爱因斯坦环 | 青线=弱偏折（可拖动黑洞位置）', W * 0.5, H - 15);
+
+    document.getElementById('stCap').textContent = `${capturedCount}/${bhRayCount} (${Math.round(capturedCount/bhRayCount*100)}%)`;
+  }
+
+  // ---- Tab 7 [NEW]: 5D 卡鲁扎-克莱因紧致化 ----
+  function drawKK5DScene() {
+    ctx.clearRect(0, 0, W, H);
+    drawSubtleGrid();
+    const cy = H * 0.50;
+    const x1 = W * 0.10, x2 = W * 0.90;
+    // 水管半径随缩放平滑从 1.5px 放大到 110px
+    const tubeR = 1.5 + Math.pow(kkZoom, 1.7) * Math.min(H * 0.24, 118);
+
+    // 管体渐变填充
+    const g = ctx.createLinearGradient(0, cy - tubeR, 0, cy + tubeR);
+    g.addColorStop(0, 'rgba(24, 48, 92, 0.85)');
+    g.addColorStop(0.32, 'rgba(76, 201, 240, 0.32)');
+    g.addColorStop(0.55, 'rgba(138, 99, 255, 0.25)');
+    g.addColorStop(1, 'rgba(14, 24, 52, 0.92)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x1, cy - tubeR, x2 - x1, tubeR * 2);
+
+    // 上下管壁线
+    ctx.strokeStyle = '#4cc9f0';
+    ctx.lineWidth = kkZoom < 0.15 ? 2.5 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x1, cy - tubeR); ctx.lineTo(x2, cy - tubeR);
+    ctx.moveTo(x1, cy + tubeR); ctx.lineTo(x2, cy + tubeR);
+    ctx.stroke();
+
+    // 当放大到可见卷曲圆环 S¹ 时绘制圆环切面网格
+    if (tubeR > 6) {
+      const rings = 9;
+      for (let i = 0; i <= rings; i++) {
+        const rx = x1 + ((x2 - x1) * i) / rings;
+        const ellW = tubeR * 0.28;
+        // 背面虚线半圆
+        ctx.strokeStyle = 'rgba(142, 163, 201, 0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.ellipse(rx, cy, ellW, tubeR, 0, -Math.PI/2, Math.PI/2); ctx.stroke();
+        ctx.setLineDash([]);
+        // 正面实线半圆
+        ctx.strokeStyle = i === Math.floor(rings/2) ? '#f5b74c' : 'rgba(76, 201, 240, 0.55)';
+        ctx.lineWidth = i === Math.floor(rings/2) ? 2.4 : 1.1;
+        ctx.beginPath(); ctx.ellipse(rx, cy, ellW, tubeR, 0, Math.PI/2, 3*Math.PI/2); ctx.stroke();
+      }
+
+      // 中心放大的 S¹ 驻波可视化
+      if (kkMode > 0 && tubeR > 25) {
+        const midX = (x1 + x2) * 0.5;
+        const ellW = tubeR * 0.28;
+        ctx.strokeStyle = '#ffdf73';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let s = 0; s <= 120; s++) {
+          const theta = (s / 120) * Math.PI * 2;
+          const wave = Math.sin(kkMode * theta - t * 3.5) * (tubeR * 0.14);
+          const rr = tubeR + wave;
+          const px = midX - Math.sin(theta) * (ellW + wave * 0.35);
+          const py = cy + Math.cos(theta) * rr;
+          s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    // 粒子沿宏观 X 轴前进 + 沿第 5 维圆周 S¹ 螺旋运动
+    const uPos = ((t * 0.22) % 1);
+    const px = x1 + (x2 - x1) * uPos;
+    const spiralAng = uPos * Math.PI * 2 * Math.max(1, kkMode * 3) + t * 2;
+    const py = kkMode === 0 ? cy : cy + Math.sin(spiralAng) * tubeR * 0.92;
+    const front = Math.cos(spiralAng) >= 0;
+
+    // 绘制螺旋轨迹
+    if (kkMode > 0 && tubeR > 5) {
+      ctx.strokeStyle = 'rgba(245, 183, 76, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let s = 0; s <= 220; s++) {
+        const u = s / 220;
+        const sx = x1 + (x2 - x1) * u;
+        const ang = u * Math.PI * 2 * (kkMode * 3) + t * 2;
+        const sy = cy + Math.sin(ang) * tubeR * 0.92;
+        s === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = front ? '#ffe394' : 'rgba(245, 183, 76, 0.45)';
+    ctx.beginPath(); ctx.arc(px, py, front ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // 标尺与解说文字
+    ctx.fillStyle = '#e6eefc'; ctx.font = 'bold 14px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    const scaleTxt = kkZoom < 0.16
+      ? '宏观尺度：圆周半径 R 极小，肉眼只能看到 1 条直线（对应我们的 4D 时空）'
+      : (kkZoom < 0.65
+          ? '介观过渡：放大后“线”显露出厚度，隐藏圆周维度 S¹ 开始浮现！'
+          : '微观紧致尺度：每一点上都挂着一个 S¹ 圆环，粒子绕圈动量表现为电荷与 KK 激发态！');
+    ctx.fillText(scaleTxt, W * 0.5, 42);
+    ctx.fillStyle = '#8ea3c9'; ctx.font = '12px "Microsoft YaHei"';
+    ctx.fillText('← 宏观已知维度 (M₄) →          |          ↻ 卷曲隐藏的第 5 维圆环 (S¹)', W * 0.5, H - 22);
+
+    document.getElementById('stKkDim').textContent = kkZoom < 0.16 ? '表观 1D 线' : (kkZoom < 0.65 ? '过渡管状' : '完整 M×S¹');
+    document.getElementById('stKkMass').textContent = kkMode === 0 ? '0 (零模光子)' : `${kkMode} · ℏ/(Rc)`;
+  }
+
+  // ---- Tab 8 [NEW]: 10D 超弦 6D 卡拉比-丘流形 3D 截面投影 ----
+  function buildCalabiYauPatches(n, alpha) {
+    // 复超曲面 z1^n + z2^n = 1 的经典 Hanson 参数化：
+    // 对每对分支 (k1, k2) ∈ [0..n-1]^2:
+    // z1 = exp(2πi k1/n) * cos(u + i v)^(2/n), z2 = exp(2πi k2/n) * sin(u + i v)^(2/n)
+    const cExp = (a, b) => [Math.exp(a) * Math.cos(b), Math.exp(a) * Math.sin(b)];
+    const cPow = (re, im, p) => {
+      const r = Math.hypot(re, im), th = Math.atan2(im, re);
+      const rp = Math.pow(Math.max(1e-8, r), p);
+      return [rp * Math.cos(th * p), rp * Math.sin(th * p)];
+    };
+    const patches = [];
+    const nu = 7, nv = 7;
+    const ca = Math.cos(alpha), sa = Math.sin(alpha);
+
+    for (let k1 = 0; k1 < n; k1++) {
+      for (let k2 = 0; k2 < n; k2++) {
+        const ang1 = (2 * Math.PI * k1) / n;
+        const ang2 = (2 * Math.PI * k2) / n;
+        const c1 = Math.cos(ang1), s1 = Math.sin(ang1);
+        const c2 = Math.cos(ang2), s2 = Math.sin(ang2);
+
+        const grid = [];
+        for (let iu = 0; iu <= nu; iu++) {
+          const row = [];
+          const u = (iu / nu) * (Math.PI / 2);
+          for (let iv = 0; iv <= nv; iv++) {
+            const v = ((iv / nv) * 2 - 1) * 0.95;
+            // cos(u + iv) = cos(u)cosh(v) - i sin(u)sinh(v)
+            const cosRe = Math.cos(u) * Math.cosh(v), cosIm = -Math.sin(u) * Math.sinh(v);
+            const sinRe = Math.sin(u) * Math.cosh(v), sinIm = Math.cos(u) * Math.sinh(v);
+            const [p1r, p1i] = cPow(cosRe, cosIm, 2 / n);
+            const [p2r, p2i] = cPow(sinRe, sinIm, 2 / n);
+            const z1r = p1r * c1 - p1i * s1, z1i = p1r * s1 + p1i * c1;
+            const z2r = p2r * c2 - p2i * s2, z2i = p2r * s2 + p2i * c2;
+            row.push([z1r, z2r, ca * z1i + sa * z2i, -sa * z1i + ca * z2i]);
+          }
+          grid.push(row);
+        }
+        patches.push({ grid, k1, k2 });
+      }
+    }
+    return patches;
+  }
+
+  function drawCalabiScene() {
+    ctx.clearRect(0, 0, W, H);
+    drawSubtleGrid();
+    const key = `${cyN}_${cyAlpha.toFixed(2)}`;
+    if (key !== cyMeshCacheKey) {
+      cyMeshCacheKey = key;
+      cyPatches = buildCalabiYauPatches(cyN, cyAlpha);
+      document.getElementById('stCyEq').textContent = `z₁^${cyN} + z₂^${cyN} = 1`;
+      document.getElementById('stCyPatch').textContent = `${cyN * cyN} 复分支片`;
+    }
+
+    const yaw = cyAuto ? viewYaw + t * 0.42 : viewYaw;
+    const pitch = cyAuto ? viewPitch + Math.sin(t * 0.28) * 0.25 : viewPitch;
+    const scale = Math.min(W, H) * 0.24;
+    const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw);
+    const cp1 = Math.cos(pitch), sp1 = Math.sin(pitch);
+
+    const proj = (p) => {
+      let [x, y, z, w] = p;
+      let tx = x * cy1 - z * sy1, tz = x * sy1 + z * cy1; x = tx; z = tz;
+      let ty = y * cp1 - z * sp1; tz = y * sp1 + z * cp1; y = ty; z = tz;
+      const f = 4.6 / (4.6 - z);
+      return [W * 0.5 + x * f * scale, H * 0.5 - y * f * scale, z, w];
+    };
+
+    const quads = [];
+    for (const patch of cyPatches) {
+      const g = patch.grid;
+      const pGrid = g.map(row => row.map(proj));
+      const hue = 185 + ((patch.k1 * 42 + patch.k2 * 67) % 135);
+      for (let i = 0; i < pGrid.length - 1; i++) {
+        for (let j = 0; j < pGrid[0].length - 1; j++) {
+          const a = pGrid[i][j], b = pGrid[i+1][j], c = pGrid[i+1][j+1], d = pGrid[i][j+1];
+          const avgZ = (a[2] + b[2] + c[2] + d[2]) * 0.25;
+          const avgW = (a[3] + b[3] + c[3] + d[3]) * 0.25;
+          quads.push({ a, b, c, d, avgZ, avgW, hue });
+        }
+      }
+    }
+    quads.sort((p, q) => p.avgZ - q.avgZ);
+
+    for (const q of quads) {
+      ctx.beginPath();
+      ctx.moveTo(q.a[0], q.a[1]); ctx.lineTo(q.b[0], q.b[1]);
+      ctx.lineTo(q.c[0], q.c[1]); ctx.lineTo(q.d[0], q.d[1]);
+      ctx.closePath();
+      const light = Math.max(20, Math.min(72, 42 + q.avgZ * 14));
+      if (!cyWire) {
+        ctx.fillStyle = `hsla(${q.hue}, 78%, ${light}%, 0.62)`;
+        ctx.fill();
+      }
+      ctx.strokeStyle = `hsla(${q.hue}, 92%, ${Math.min(85, light + 18)}%, ${cyWire ? 0.72 : 0.35})`;
+      ctx.lineWidth = cyWire ? 1.0 : 0.6;
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#8ea3c9'; ctx.font = '12px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    ctx.fillText('拖动旋转视角 · 调节「高维相位 α」观察 6D 紧致流形沿不同复方向切出的 3D 截面形态', W * 0.5, H - 15);
+  }
+
+  // ---- Tab 9 [NEW]: 高维“橘子皮悖论”与正交实验室 ----
+  function logGamma(z) {
+    // Lanczos 近似计算 ln(Gamma(z))
+    const g = 7;
+    const p = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+      771.32342877765313, -176.61502916214059, 12.507343278686905,
+      -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+    z -= 1;
+    let x = p[0];
+    for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+    const t0 = z + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t0) - t0 + Math.log(x);
+  }
+  function unitBallVolume(d) {
+    return Math.exp((d / 2) * Math.log(Math.PI) - logGamma(d / 2 + 1));
+  }
+  function sampleRandomAngles(d, count = 400) {
+    const angles = [];
+    const randn = () => Math.sqrt(-2 * Math.log(Math.max(1e-9, Math.random()))) * Math.cos(2 * Math.PI * Math.random());
+    for (let k = 0; k < count; k++) {
+      let dot = 0, na = 0, nb = 0;
+      for (let i = 0; i < d; i++) {
+        const a = randn(), b = randn();
+        dot += a * b; na += a * a; nb += b * b;
+      }
+      const cosT = Math.max(-1, Math.min(1, dot / (Math.sqrt(na * nb) + 1e-12)));
+      angles.push(Math.acos(cosT) * 180 / Math.PI);
+    }
+    return angles;
+  }
+
+  function drawParadoxScene() {
+    ctx.clearRect(0, 0, W, H);
+    drawSubtleGrid();
+
+    const key = `${pxDim}`;
+    if (key !== pxSampleKey) {
+      pxSampleKey = key;
+      pxAngles = sampleRandomAngles(pxDim, 450);
+    }
+
+    const peelRatio = 1 - Math.pow(1 - pxEps, pxDim);
+    const vol = unitBallVolume(pxDim);
+    const meanAng = pxAngles.reduce((a, b) => a + b, 0) / pxAngles.length;
+    const stdAng = Math.sqrt(pxAngles.reduce((s, v) => s + (v - meanAng) ** 2, 0) / pxAngles.length);
+
+    document.getElementById('stPxPeel').textContent = (peelRatio * 100).toFixed(peelRatio > 0.999 ? 4 : 2) + '%';
+    document.getElementById('stPxVol').textContent = vol < 0.001 ? vol.toExponential(2) : vol.toFixed(3);
+    document.getElementById('stPxAng').textContent = meanAng.toFixed(1) + '°';
+    document.getElementById('stPxStd').textContent = stdAng.toFixed(1) + '°';
+
+    const pad = 22;
+    const topH = H * 0.46;
+    const halfW = W * 0.5;
+
+    // 左上：橘子皮体积集中直观示意（外圆面积=总体积，内圆按体积比缩放！）
+    const ox = halfW * 0.5, oy = topH * 0.56, oR = Math.min(halfW * 0.30, topH * 0.34);
+    ctx.fillStyle = '#e6eefc'; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    ctx.fillText(`① ${pxDim}D 超球“橘子皮”体积占比 (${(peelRatio*100).toFixed(2)}%)`, ox, 26);
+
+    ctx.fillStyle = 'rgba(245, 183, 76, 0.88)';
+    ctx.beginPath(); ctx.arc(ox, oy, oR, 0, Math.PI * 2); ctx.fill();
+    // 内部剩余果肉按真实体积占比画等效面积圆，直观震撼！
+    const coreR = oR * Math.sqrt(Math.max(0, 1 - peelRatio));
+    ctx.fillStyle = '#1b365d';
+    ctx.beginPath(); ctx.arc(ox, oy, Math.max(1.2, coreR), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.fillStyle = '#c5d3ec'; ctx.font = '11.5px "Microsoft YaHei"';
+    ctx.fillText(`仅外层 ${Math.round(pxEps*100)}% 厚度薄皮就吃掉 ${(peelRatio*100).toFixed(2)}% 体积！`, ox, topH - 6);
+
+    // 右上：单位超球体积随维数变化曲线（d = 1..25，高亮 5D 峰值！）
+    const bx = halfW + 26, by = 40, bw = halfW - 52, bh = topH - 64;
+    ctx.fillStyle = '#e6eefc'; ctx.font = 'bold 13px "Microsoft YaHei"';
+    ctx.fillText('② 单位超球体积 V_d(1)：5D 达峰值 5.264，随后暴跌趋零！', bx + bw * 0.5, 26);
+
+    ctx.strokeStyle = 'rgba(142,163,201,0.3)'; ctx.lineWidth = 1;
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    const maxPlotD = 25, maxV = 5.4;
+    for (let d = 1; d <= maxPlotD; d++) {
+      const v = unitBallVolume(d);
+      const px = bx + ((d - 1) / (maxPlotD - 1)) * bw;
+      const py = by + bh - (v / maxV) * (bh - 10);
+      d === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    // 标注 5D 峰值
+    const p5x = bx + (4 / (maxPlotD - 1)) * bw;
+    const p5y = by + bh - (unitBallVolume(5) / maxV) * (bh - 10);
+    ctx.fillStyle = '#f5b74c'; ctx.beginPath(); ctx.arc(p5x, p5y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.font = '11px "Microsoft YaHei"'; ctx.fillText('5D峰值(5.26)', p5x + 28, p5y + 4);
+    // 标注当前维数（若 <=25）
+    if (pxDim <= maxPlotD) {
+      const curX = bx + ((pxDim - 1) / (maxPlotD - 1)) * bw;
+      const curY = by + bh - (vol / maxV) * (bh - 10);
+      ctx.fillStyle = '#ff6b6b'; ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#ff6b6b'; ctx.fillText(`当前 ${pxDim}D 体积已缩至 ${vol.toExponential(1)} ≈ 0`, bx + bw * 0.68, by + bh * 0.45);
+    }
+
+    // 下半部：蒙特卡洛抽样 450 对随机 d 维向量夹角分布直方图（瞬间收束到 90°！）
+    const hx = pad + 26, hy = topH + 34, hw = W - pad * 2 - 44, hh = H - topH - 68;
+    ctx.fillStyle = '#e6eefc'; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    ctx.fillText(`③ 实时抽样 450 对 ${pxDim}D 随机向量的夹角分布（维数越高越死锁在 90° 互相垂直！）`, W * 0.5, topH + 22);
+
+    ctx.strokeStyle = 'rgba(142,163,201,0.3)'; ctx.strokeRect(hx, hy, hw, hh);
+    const bins = 36; // 每 5° 一格 (0..180)
+    const counts = new Array(bins).fill(0);
+    for (const a of pxAngles) {
+      const idx = Math.min(bins - 1, Math.max(0, Math.floor(a / 5)));
+      counts[idx]++;
+    }
+    const maxCnt = Math.max(1, ...counts);
+    const barW = hw / bins;
+    for (let i = 0; i < bins; i++) {
+      const hVal = (counts[i] / maxCnt) * (hh - 14);
+      const deg = i * 5 + 2.5;
+      ctx.fillStyle = Math.abs(deg - 90) < 10 ? '#f5b74c' : 'rgba(76, 201, 240, 0.72)';
+      ctx.fillRect(hx + i * barW + 1, hy + hh - hVal, barW - 2, hVal);
+    }
+    // 90° 参考中线
+    ctx.strokeStyle = '#ff6b6b'; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(hx + hw * 0.5, hy); ctx.lineTo(hx + hw * 0.5, hy + hh); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#8ea3c9'; ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillText('0° (同向)', hx + 22, hy + hh + 16);
+    ctx.fillStyle = '#f5b74c'; ctx.fillText('90° (完全正交)', hx + hw * 0.5, hy + hh + 16);
+    ctx.fillStyle = '#8ea3c9'; ctx.fillText('180° (反向)', hx + hw - 24, hy + hh + 16);
+  }
+
+  // ---- UI 事件绑定 ----
+  const TAB_TITLES = {
+    ladder: ['维度阶梯：从 0D 点到 4D 超立方体的拉伸演化', '拖拽画布旋转 3D 观察视角'],
+    polytope: ['4D 空间六平面旋转引擎（XY/XZ/YZ + XW/YW/ZW）', '拖动 XW/YW/ZW 体验第 4 维翻转'],
+    slice: ['平面国降维类比：3D球穿2D面 vs 4D超球穿3D空间', '拖动 W 坐标看 3D 球体凭空胀缩'],
+    fractal: ['分形维实验室：多尺度盒计数法实时测算非整数维', '调整迭代阶数与网格尺寸'],
+    hyperbolic: ['非欧双曲空间：庞加莱圆盘 {p,q} 无限镶嵌', '按住圆盘拖拽双曲漫游'],
+    blackhole: ['广义相对论：史瓦西黑洞零测地线实时光线弯曲', '直接拖拽黑洞观察爱因斯坦环'],
+    kk5d: ['5D 卡鲁扎-克莱因紧致化：从宏观 1D 线放大到 S¹ 圆环', '拖动倍率滑块放大微观第 5 维'],
+    calabi: ['10D 超弦：6D 卡拉比-丘五次复流形 3D 截面投影', '拖拽旋转 + 调高维相位 α'],
+    paradox: ['高维数据空间反直觉实验室：橘子皮悖论 & 随机正交爆炸', '拖动维数 2D→150D 见证奇迹'],
+  };
+
+  document.getElementById('tabBar').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tab]');
+    if (!btn) return;
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('#tabBar button').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.panel-section').forEach(p => p.classList.toggle('active', p.id === `panel-${activeTab}`));
+    document.getElementById('stageTitle').textContent = TAB_TITLES[activeTab][0];
+    document.getElementById('stageBadge').textContent = TAB_TITLES[activeTab][1];
+    if (activeTab === 'hyperbolic' && hypPolys.length === 0) hypPolys = buildHyperbolicTiling(hypP, hypQ);
+  });
+
+  // Tab 1~5 绑定
+  const LADDER_STATS = {
+    0: [1,0,0,0,'0D 点：只有位置，无尺寸（2⁰=1）'],
+    1: [2,1,0,0,'1D 线段：点沿 X 轴拉伸（2¹=2 顶点）'],
+    2: [4,4,1,0,'2D 正方形：线段沿 Y 轴拉伸（2²=4 顶点）'],
+    3: [8,12,6,1,'3D 立方体：正方形沿 Z 轴拉伸（V-E+F=2）'],
+    4: [16,32,24,8,'N_k(n)=2^(n-k)·C(n,k)<br>4D 超立方体: V-E+F-C = 16-32+24-8 = 0'],
+  };
+  document.getElementById('ladderBtns').addEventListener('click', (e) => {
+    const b=e.target.closest('button[data-dim]'); if(!b) return;
+    ladderDim=Number(b.dataset.dim);
+    document.querySelectorAll('#ladderBtns button').forEach(x=>x.classList.toggle('active',x===b));
+    const [v,ed,f,c,fm]=LADDER_STATS[ladderDim];
+    document.getElementById('stV').textContent=v; document.getElementById('stE').textContent=ed;
+    document.getElementById('stF').textContent=f; document.getElementById('stC').textContent=c;
+    document.getElementById('ladderFormula').innerHTML=fm;
+  });
+  document.getElementById('ladderSpeed').addEventListener('input', e => { ladderSpeed=parseFloat(e.target.value); document.getElementById('ladderSpeedVal').textContent=ladderSpeed.toFixed(2); });
+
+  document.getElementById('shapeBtns').addEventListener('click', (e) => {
+    const b=e.target.closest('button[data-shape]'); if(!b) return;
+    polyShape=b.dataset.shape;
+    document.querySelectorAll('#shapeBtns button').forEach(x=>x.classList.toggle('active',x===b));
+    const m={ tesseract:'超立方体: 16 顶点 · 32 边 · 24 正方形面 · 8 立方体胞', cell16:'正16胞体: 8 顶点 · 24 边 · 32 三角面 · 16 四面体胞', cell24:'正24胞体: 24 顶点 · 96 边 · 96 三角面 · 24 八面体胞（4D独有!）' };
+    document.getElementById('polyInfo').textContent=m[polyShape];
+  });
+  document.getElementById('btnProjPersp').onclick=()=>{projMode='persp';btnProjPersp.classList.add('active');btnProjOrtho.classList.remove('active');};
+  document.getElementById('btnProjOrtho').onclick=()=>{projMode='ortho';btnProjOrtho.classList.add('active');btnProjPersp.classList.remove('active');};
+  document.getElementById('btnAuto4D').onclick=(e)=>{auto4D=!auto4D;e.target.classList.toggle('active',auto4D);};
+  document.getElementById('btnReset4D').onclick=()=>{auto4D=false;btnAuto4D.classList.remove('active');for(const k of Object.keys(rot4)){rot4[k]=0;document.getElementById('r'+k).value=0;document.getElementById('v'+k).textContent='0.00';}};
+  for (const k of ['XY','XZ','YZ','XW','YW','ZW']) {
+    document.getElementById('r'+k).addEventListener('input', e => { rot4[k]=parseFloat(e.target.value); document.getElementById('v'+k).textContent=rot4[k].toFixed(2); });
+  }
+
+  document.getElementById('sliceW').addEventListener('input', e => { sliceAnim=false; btnSliceAnim.classList.remove('active'); sliceW=parseFloat(e.target.value); sliceWVal.textContent=sliceW.toFixed(2); });
+  document.getElementById('btnSliceAnim').onclick=(e)=>{sliceAnim=!sliceAnim;e.target.classList.toggle('active',sliceAnim);};
+  document.getElementById('btnSliceCenter').onclick=()=>{sliceAnim=false;btnSliceAnim.classList.remove('active');sliceW=0;document.getElementById('sliceW').value=0;sliceWVal.textContent='0.00';};
+
+  document.getElementById('fracBtns').addEventListener('click', (e)=>{const b=e.target.closest('button[data-frac]');if(!b)return;fracType=b.dataset.frac;document.querySelectorAll('#fracBtns button').forEach(x=>x.classList.toggle('active',x===b));});
+  document.getElementById('fracIter').addEventListener('input', e=>{fracIter=parseInt(e.target.value,10);fracIterVal.textContent=fracIter;});
+  document.getElementById('fracGrid').addEventListener('input', e=>{fracGrid=parseInt(e.target.value,10);fracGridVal.textContent=fracGrid+'px';});
+
+  document.getElementById('hypBtns').addEventListener('click', (e)=>{const b=e.target.closest('button[data-pq]');if(!b)return;const [p,q]=b.dataset.pq.split(',').map(Number);hypP=p;hypQ=q;hypPolys=buildHyperbolicTiling(p,q);document.querySelectorAll('#hypBtns button').forEach(x=>x.classList.toggle('active',x===b));stPQ.textContent=`{${p}, ${q}}`;});
+  document.getElementById('btnHypReset').onclick=()=>{hypOffset={re:0,im:0};hypAuto=false;btnHypAuto.classList.remove('active');};
+  document.getElementById('btnHypAuto').onclick=(e)=>{hypAuto=!hypAuto;e.target.classList.toggle('active',hypAuto);};
+
+  // Tab 6 黑洞绑定
+  document.getElementById('bhMass').addEventListener('input', e => { bhRs=parseInt(e.target.value,10); bhMassVal.textContent=bhRs; });
+  document.getElementById('bhRays').addEventListener('input', e => { bhRayCount=parseInt(e.target.value,10); bhRaysVal.textContent=bhRayCount; });
+  document.getElementById('bhSpread').addEventListener('input', e => { bhSpread=parseInt(e.target.value,10); bhSpreadVal.textContent=bhSpread; });
+  document.getElementById('btnBhGrid').onclick=(e)=>{bhShowGrid=!bhShowGrid;e.target.classList.toggle('active',bhShowGrid);};
+  document.getElementById('btnBhPhotons').onclick=(e)=>{bhShowPhotons=!bhShowPhotons;e.target.classList.toggle('active',bhShowPhotons);};
+
+  // Tab 7 5D 水管绑定
+  const setKkZoom = (v) => { kkZoom=v; document.getElementById('kkZoom').value=v; kkZoomVal.textContent=Math.round(v*100)+'%'; };
+  document.getElementById('kkZoom').addEventListener('input', e => setKkZoom(parseFloat(e.target.value)));
+  document.getElementById('kkMode').addEventListener('input', e => { kkMode=parseInt(e.target.value,10); kkModeVal.textContent='n='+kkMode; });
+  document.getElementById('btnKkFar').onclick=()=>setKkZoom(0.02);
+  document.getElementById('btnKkMid').onclick=()=>setKkZoom(0.45);
+  document.getElementById('btnKkClose').onclick=()=>setKkZoom(0.95);
+
+  // Tab 8 卡拉比-丘绑定
+  document.getElementById('cyN').addEventListener('input', e => { cyN=parseInt(e.target.value,10); cyNVal.textContent='n='+cyN; });
+  document.getElementById('cyAlpha').addEventListener('input', e => { cyAlpha=parseFloat(e.target.value); cyAlphaVal.textContent=cyAlpha.toFixed(2); });
+  document.getElementById('btnCyAuto').onclick=(e)=>{cyAuto=!cyAuto;e.target.classList.toggle('active',cyAuto);};
+  document.getElementById('btnCyWire').onclick=(e)=>{cyWire=!cyWire;e.target.classList.toggle('active',cyWire);};
+
+  // Tab 9 高维悖论绑定
+  const setPxDim = (d) => { pxDim=d; document.getElementById('pxDim').value=d; pxDimVal.textContent=d+'D'; };
+  document.getElementById('pxDim').addEventListener('input', e => setPxDim(parseInt(e.target.value,10)));
+  document.getElementById('pxEps').addEventListener('input', e => { pxEps=parseFloat(e.target.value); pxEpsVal.textContent=Math.round(pxEps*100)+'%'; });
+  document.querySelectorAll('#panel-paradox button[data-pdim]').forEach(b => b.addEventListener('click', () => setPxDim(Number(b.dataset.pdim))));
+
+  // 鼠标拖拽
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (activeTab === 'hyperbolic') {
+      const rad = Math.min(W, H) * 0.43;
+      const cand = mobius(hypOffset, { re: dx/rad*0.7, im: -dy/rad*0.7 });
+      if (cAbs2(cand) < 0.88) hypOffset = cand;
+    } else if (activeTab === 'blackhole') {
+      bhX = Math.max(0.25, Math.min(0.88, bhX + dx / W));
+      bhY = Math.max(0.18, Math.min(0.82, bhY + dy / H));
+    } else if (activeTab === 'ladder' || activeTab === 'polytope' || activeTab === 'calabi') {
+      viewYaw += dx * 0.01;
+      viewPitch = Math.max(-1.4, Math.min(1.4, viewPitch + dy * 0.01));
+    }
+  });
+
+  hypPolys = buildHyperbolicTiling(hypP, hypQ);
+
+  function frame() {
+    t += 0.016;
+    if (activeTab === 'ladder') {
+      const a = t * ladderSpeed;
+      drawPolytopeScene(LADDER_CACHE[ladderDim], { XY:a*0.35, XZ:a*0.45, YZ:0.25, XW:a*0.75, YW:a*0.3, ZW:0 }, 'persp');
+    } else if (activeTab === 'polytope') {
+      if (auto4D) {
+        rot4.XW = (rot4.XW + 0.014) % 6.28;
+        rot4.YZ = (rot4.YZ + 0.008) % 6.28;
+        document.getElementById('rXW').value = rot4.XW; vXW.textContent = rot4.XW.toFixed(2);
+        document.getElementById('rYZ').value = rot4.YZ; vYZ.textContent = rot4.YZ.toFixed(2);
+      }
+      drawPolytopeScene(POLY_DATA[polyShape], rot4, projMode);
+    } else if (activeTab === 'slice') {
+      if (sliceAnim) { sliceW = Math.sin(t * 0.9) * 1.15; document.getElementById('sliceW').value = sliceW; sliceWVal.textContent = sliceW.toFixed(2); }
+      drawSliceScene();
+    } else if (activeTab === 'fractal') {
+      drawFractalScene();
+    } else if (activeTab === 'hyperbolic') {
+      if (hypAuto) hypOffset = { re: 0.45*Math.cos(t*0.5), im: 0.45*Math.sin(t*0.37) };
+      drawHyperbolicScene();
+    } else if (activeTab === 'blackhole') {
+      drawBlackHoleScene();
+    } else if (activeTab === 'kk5d') {
+      drawKK5DScene();
+    } else if (activeTab === 'calabi') {
+      drawCalabiScene();
+    } else if (activeTab === 'paradox') {
+      drawParadoxScene();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  frame();
+})();
+</script>
+</body>
+</html>

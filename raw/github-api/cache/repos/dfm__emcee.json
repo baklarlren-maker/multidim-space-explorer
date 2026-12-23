@@ -1,0 +1,30 @@
+{
+  "_ok": true,
+  "_requested_name": "dfm/emcee",
+  "_fetched_at_utc": "2026-12-23T03:43:01.641240+00:00",
+  "_api_url": "https://api.github.com/repos/dfm/emcee",
+  "full_name": "dfm/emcee",
+  "html_url": "https://github.com/dfm/emcee",
+  "description": "The Python ensemble sampling toolkit for affine-invariant MCMC",
+  "homepage": "https://emcee.readthedocs.io",
+  "stargazers_count": 1610,
+  "forks_count": 455,
+  "subscribers_count": 80,
+  "open_issues_count": 87,
+  "pushed_at": "2026-12-21T21:43:30Z",
+  "created_at": "2011-11-07T16:17:08Z",
+  "updated_at": "2026-12-16T17:00:30Z",
+  "language": "Python",
+  "topics": [
+    "mcmc",
+    "mcmc-sampler",
+    "probabilistic-data-analysis",
+    "python"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 34308
+}

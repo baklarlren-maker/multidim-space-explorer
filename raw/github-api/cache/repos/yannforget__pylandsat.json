@@ -1,0 +1,30 @@
+{
+  "_ok": true,
+  "_requested_name": "yannforget/pylandsat",
+  "_fetched_at_utc": "2026-12-23T03:47:54.744922+00:00",
+  "_api_url": "https://api.github.com/repos/yannforget/pylandsat",
+  "full_name": "yannforget/pylandsat",
+  "html_url": "https://github.com/yannforget/pylandsat",
+  "description": "Search, download, and preprocess Landsat imagery 🛰️",
+  "homepage": "",
+  "stargazers_count": 65,
+  "forks_count": 18,
+  "subscribers_count": 5,
+  "open_issues_count": 10,
+  "pushed_at": "2023-06-07T09:04:13Z",
+  "created_at": "2018-09-11T15:26:15Z",
+  "updated_at": "2026-08-21T18:44:27Z",
+  "language": "Python",
+  "topics": [
+    "earth-observation",
+    "gis",
+    "landsat",
+    "remote-sensing"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 68
+}

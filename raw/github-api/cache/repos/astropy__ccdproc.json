@@ -1,0 +1,30 @@
+{
+  "_ok": true,
+  "_requested_name": "astropy/ccdproc",
+  "_fetched_at_utc": "2026-12-23T03:43:03.477230+00:00",
+  "_api_url": "https://api.github.com/repos/astropy/ccdproc",
+  "full_name": "astropy/ccdproc",
+  "html_url": "https://github.com/astropy/ccdproc",
+  "description": "Astropy affiliated package for reducing optical/IR CCD data",
+  "homepage": "https://ccdproc.readthedocs.io",
+  "stargazers_count": 94,
+  "forks_count": 100,
+  "subscribers_count": 9,
+  "open_issues_count": 93,
+  "pushed_at": "2026-12-21T16:31:45Z",
+  "created_at": "2013-10-07T13:05:51Z",
+  "updated_at": "2026-11-08T15:19:37Z",
+  "language": "Python",
+  "topics": [
+    "astronomy",
+    "astropy-affiliated",
+    "ccd",
+    "python"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 3832
+}

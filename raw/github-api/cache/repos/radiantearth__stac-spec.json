@@ -1,0 +1,30 @@
+{
+  "_ok": true,
+  "_requested_name": "radiantearth/stac-spec",
+  "_fetched_at_utc": "2026-12-23T03:46:08.431704+00:00",
+  "_api_url": "https://api.github.com/repos/radiantearth/stac-spec",
+  "full_name": "radiantearth/stac-spec",
+  "html_url": "https://github.com/radiantearth/stac-spec",
+  "description": "SpatioTemporal Asset Catalog specification - making geospatial assets openly searchable and crawlable",
+  "homepage": "https://stacspec.org",
+  "stargazers_count": 949,
+  "forks_count": 191,
+  "subscribers_count": 70,
+  "open_issues_count": 52,
+  "pushed_at": "2026-12-16T14:00:49Z",
+  "created_at": "2017-05-10T15:25:31Z",
+  "updated_at": "2026-12-19T20:05:27Z",
+  "language": "JavaScript",
+  "topics": [
+    "earth-observation",
+    "earth-observation-catalogue",
+    "satellite-imagery",
+    "satellites"
+  ],
+  "license": "Apache-2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 8371
+}

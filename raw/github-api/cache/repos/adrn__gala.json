@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "adrn/gala",
+  "_fetched_at_utc": "2026-12-23T03:42:53.594545+00:00",
+  "_api_url": "https://api.github.com/repos/adrn/gala",
+  "full_name": "adrn/gala",
+  "html_url": "https://github.com/adrn/gala",
+  "description": "Galactic and gravitational dynamics in Python",
+  "homepage": "http://gala.adrian.pw",
+  "stargazers_count": 153,
+  "forks_count": 67,
+  "subscribers_count": 8,
+  "open_issues_count": 37,
+  "pushed_at": "2026-12-22T05:02:10Z",
+  "created_at": "2014-03-10T00:56:18Z",
+  "updated_at": "2026-12-04T06:31:47Z",
+  "language": "Python",
+  "topics": [
+    "astronomy",
+    "astrophysics",
+    "astropy-affiliated",
+    "dynamics",
+    "physics",
+    "python"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 20955
+}

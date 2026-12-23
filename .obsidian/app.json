@@ -1,0 +1,13 @@
+{
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false,
+  "showLineNumber": true,
+  "propertiesInDocument": "visible",
+  "readableLineLength": true,
+  "attachmentFolderPath": "assets",
+  "userIgnoreFilters": [
+    "raw/github-api/cache/",
+    "scripts/__pycache__/"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "jgomezdans/get_modis",
+  "_fetched_at_utc": "2026-12-23T03:47:52.931965+00:00",
+  "_api_url": "https://api.github.com/repos/jgomezdans/get_modis",
+  "full_name": "jgomezdans/get_modis",
+  "html_url": "https://github.com/jgomezdans/get_modis",
+  "description": "Downloading MODIS data from the USGS repository",
+  "homepage": "",
+  "stargazers_count": 63,
+  "forks_count": 40,
+  "subscribers_count": 11,
+  "open_issues_count": 5,
+  "pushed_at": "2022-08-30T16:17:29Z",
+  "created_at": "2013-06-17T16:17:13Z",
+  "updated_at": "2026-09-23T03:48:54Z",
+  "language": "Python",
+  "topics": [
+    "earth-observation",
+    "python",
+    "remote-sensing"
+  ],
+  "license": "GPL-3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 55
+}

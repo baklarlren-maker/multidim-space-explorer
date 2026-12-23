@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "colmap/colmap",
+  "_fetched_at_utc": "2026-12-23T03:46:32.084576+00:00",
+  "_api_url": "https://api.github.com/repos/colmap/colmap",
+  "full_name": "colmap/colmap",
+  "html_url": "https://github.com/colmap/colmap",
+  "description": "COLMAP - Structure-from-Motion and Multi-View Stereo",
+  "homepage": "https://colmap.github.io/",
+  "stargazers_count": 13518,
+  "forks_count": 2281,
+  "subscribers_count": 170,
+  "open_issues_count": 840,
+  "pushed_at": "2026-12-22T08:13:34Z",
+  "created_at": "2014-08-16T00:55:31Z",
+  "updated_at": "2026-12-23T01:51:22Z",
+  "language": "C++",
+  "topics": [
+    "computer-vision",
+    "geometry",
+    "multi-view-stereo",
+    "reconstruction",
+    "structure-from-motion"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 87646
+}

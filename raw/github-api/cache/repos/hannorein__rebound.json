@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "hannorein/rebound",
+  "_fetched_at_utc": "2026-12-23T03:42:43.421938+00:00",
+  "_api_url": "https://api.github.com/repos/hannorein/rebound",
+  "full_name": "hannorein/rebound",
+  "html_url": "https://github.com/hannorein/rebound",
+  "description": "💫 An open-source multi-purpose N-body code.",
+  "homepage": "https://rebound.hanno-rein.de/",
+  "stargazers_count": 1175,
+  "forks_count": 283,
+  "subscribers_count": 48,
+  "open_issues_count": 10,
+  "pushed_at": "2026-12-23T01:26:47Z",
+  "created_at": "2011-07-02T13:11:31Z",
+  "updated_at": "2026-12-22T06:06:41Z",
+  "language": "C",
+  "topics": [
+    "astrophysics",
+    "keplerian-elements",
+    "n-body",
+    "orbits",
+    "planetary-science",
+    "symplectic-integrator"
+  ],
+  "license": "GPL-3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 35910
+}

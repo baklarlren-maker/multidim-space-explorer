@@ -1,0 +1,16 @@
+{
+  "collapse-filter": false,
+  "search": "-path:raw/github-api/cache",
+  "showTags": true,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {"query": "path:wiki", "color": {"a": 1, "rgb": 5032432}},
+    {"query": "path:daily", "color": {"a": 1, "rgb": 16103244}},
+    {"query": "path:raw", "color": {"a": 1, "rgb": 9348041}},
+    {"query": "path:template", "color": {"a": 1, "rgb": 3985520}}
+  ],
+  "showArrow": true
+}

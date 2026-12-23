@@ -1,0 +1,39 @@
+{
+  "verified_at": "2026-12-23",
+  "purpose": "《多维空间维度认知手册》中引用的现代物理学对额外空间维度的真实实验约束出处（Append-Only 原始核验记录）",
+  "experiments": [
+    {
+      "id": "eot-wash-2020",
+      "name": "Eöt-Wash Gravitational Inverse-Square Law Torsion-Balance Experiment",
+      "authors": "J. G. Lee, E. G. Adelberger, T. S. Cook, S. M. Fleischer, B. R. Heckel",
+      "publication": "Physical Review Letters (2020), 'New Test of the Gravitational 1/r^2 Law at Separations down to 52 um'",
+      "key_bounds": {
+        "min_separation_um": 52,
+        "yukawa_gravitational_strength_95cl_um": "< 38.6",
+        "meaning": "牛顿引力 1/r^2 平方反比律在低至 52 微米间距仍严格成立，强约束大额外维最大尺度"
+      }
+    },
+    {
+      "id": "gw170817-2018",
+      "name": "Limits on the number of spacetime dimensions from GW170817",
+      "authors": "Kris Pardo, Maya Fishbach, Daniel E. Holz, David N. Spergel",
+      "publication": "JCAP (2018), arXiv:1801.08160",
+      "key_bounds": {
+        "D_with_SHoES_H0": "4.02 (+0.07 / -0.10)",
+        "D_with_Planck_H0": "3.98 (+0.07 / -0.09)",
+        "meaning": "通过比较双中子星并合 GW170817 引力波光度距离与电磁对应体 NGC 4993 距离，证实引力波在 3+1=4 维时空中传播"
+      }
+    },
+    {
+      "id": "lhc-run2-pdg",
+      "name": "LHC ATLAS & CMS Extra Dimensions Searches (Run 2, sqrt(s)=13 TeV)",
+      "authors": "ATLAS Collaboration, CMS Collaboration; summarized by Particle Data Group (PDG)",
+      "publication": "PDG Review of Particle Physics - Extra Dimensions",
+      "key_bounds": {
+        "ADD_quantum_bh_and_MD_lower_bound_TeV": "approx. 5.1 to 9.2 TeV (model/channel dependent)",
+        "RS_KK_graviton_and_threshold_lower_bound_TeV": "approx. 2.0 to 6.8 TeV (coupling/channel dependent)",
+        "meaning": "LHC 13 TeV 高能对撞未发现 ADD 大额外维或 Randall-Sundrum 弯曲额外维信号"
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "OpenDroneMap/ODM",
+  "_fetched_at_utc": "2026-12-23T03:46:36.931967+00:00",
+  "_api_url": "https://api.github.com/repos/OpenDroneMap/ODM",
+  "full_name": "OpenDroneMap/ODM",
+  "html_url": "https://github.com/OpenDroneMap/ODM",
+  "description": "A command line toolkit to generate maps, point clouds, 3D models and DEMs from drone, balloon or kite images. 📷",
+  "homepage": "https://opendronemap.org",
+  "stargazers_count": 6724,
+  "forks_count": 1347,
+  "subscribers_count": 238,
+  "open_issues_count": 123,
+  "pushed_at": "2026-12-16T17:19:23Z",
+  "created_at": "2014-09-25T18:29:10Z",
+  "updated_at": "2026-12-23T00:39:16Z",
+  "language": "Python",
+  "topics": [
+    "aerial-imagery",
+    "drone",
+    "photogrammetry",
+    "point-cloud",
+    "structure-from-motion",
+    "uas"
+  ],
+  "license": "AGPL-3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 13650
+}

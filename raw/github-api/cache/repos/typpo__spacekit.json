@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "typpo/spacekit",
+  "_fetched_at_utc": "2026-12-23T03:43:29.548872+00:00",
+  "_api_url": "https://api.github.com/repos/typpo/spacekit",
+  "full_name": "typpo/spacekit",
+  "html_url": "https://github.com/typpo/spacekit",
+  "description": "Javascript library for 3D space visualizations",
+  "homepage": "https://typpo.github.io/spacekit/",
+  "stargazers_count": 587,
+  "forks_count": 47,
+  "subscribers_count": 14,
+  "open_issues_count": 19,
+  "pushed_at": "2026-10-12T04:43:42Z",
+  "created_at": "2018-11-30T02:43:38Z",
+  "updated_at": "2026-12-16T21:42:44Z",
+  "language": "TypeScript",
+  "topics": [
+    "hacktoberfest",
+    "space",
+    "visualization"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 70576
+}

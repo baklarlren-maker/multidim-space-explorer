@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "ben-n93/pyspaceweather",
+  "_fetched_at_utc": "2026-12-23T03:47:13.083470+00:00",
+  "_api_url": "https://api.github.com/repos/ben-n93/pyspaceweather",
+  "full_name": "ben-nour/pyspaceweather",
+  "html_url": "https://github.com/ben-nour/pyspaceweather",
+  "description": "A Python wrapper for the Australian Bureau of Meteorology's Space Weather API.",
+  "homepage": "https://py-spaceweather.readthedocs.io/en/latest/",
+  "stargazers_count": 17,
+  "forks_count": 1,
+  "subscribers_count": 1,
+  "open_issues_count": 0,
+  "pushed_at": "2025-01-24T04:34:55Z",
+  "created_at": "2024-06-25T07:57:08Z",
+  "updated_at": "2025-10-08T09:39:11Z",
+  "language": "Python",
+  "topics": [
+    "bureau-of-meteorology",
+    "satellite-data",
+    "space",
+    "space-data",
+    "space-weather"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 25
+}

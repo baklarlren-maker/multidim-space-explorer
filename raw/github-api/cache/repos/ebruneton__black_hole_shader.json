@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "ebruneton/black_hole_shader",
+  "_fetched_at_utc": "2026-12-23T03:44:35.274660+00:00",
+  "_api_url": "https://api.github.com/repos/ebruneton/black_hole_shader",
+  "full_name": "ebruneton/black_hole_shader",
+  "html_url": "https://github.com/ebruneton/black_hole_shader",
+  "description": "This project provides a WebGL2 shader to render a non-rotating black hole with an accretion disc and background stars.",
+  "homepage": "",
+  "stargazers_count": 261,
+  "forks_count": 24,
+  "subscribers_count": 6,
+  "open_issues_count": 1,
+  "pushed_at": "2020-11-11T11:07:25Z",
+  "created_at": "2020-03-12T13:56:11Z",
+  "updated_at": "2026-12-22T15:41:21Z",
+  "language": "C++",
+  "topics": [
+    "blackhole",
+    "shader",
+    "webgl"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 14573
+}

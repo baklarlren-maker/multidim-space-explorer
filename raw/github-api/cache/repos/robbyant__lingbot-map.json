@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "Robbyant/lingbot-map",
+  "_fetched_at_utc": "2026-12-23T03:46:29.423795+00:00",
+  "_api_url": "https://api.github.com/repos/Robbyant/lingbot-map",
+  "full_name": "Robbyant/lingbot-map",
+  "html_url": "https://github.com/Robbyant/lingbot-map",
+  "description": "[ECCV 2026 Best Paper Award Candidate] LingBot-Map: Geometric Context Transformer for Streaming 3D Reconstruction",
+  "homepage": "",
+  "stargazers_count": 19721,
+  "forks_count": 2025,
+  "subscribers_count": 158,
+  "open_issues_count": 87,
+  "pushed_at": "2026-12-10T03:25:30Z",
+  "created_at": "2026-04-15T17:59:48Z",
+  "updated_at": "2026-12-23T03:37:52Z",
+  "language": "Python",
+  "topics": [
+    "3d-reconstruction",
+    "3d-vision",
+    "computer-vision",
+    "multi-view-stereo",
+    "reconstruction",
+    "slam"
+  ],
+  "license": "Apache-2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 375026
+}

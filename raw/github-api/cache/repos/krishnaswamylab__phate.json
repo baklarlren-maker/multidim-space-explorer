@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "KrishnaswamyLab/PHATE",
+  "_fetched_at_utc": "2026-12-23T03:45:01.140246+00:00",
+  "_api_url": "https://api.github.com/repos/KrishnaswamyLab/PHATE",
+  "full_name": "KrishnaswamyLab/PHATE",
+  "html_url": "https://github.com/KrishnaswamyLab/PHATE",
+  "description": "PHATE (Potential of Heat-diffusion for Affinity-based Transition Embedding) is a tool for visualizing high dimensional data.",
+  "homepage": "http://phate.readthedocs.io",
+  "stargazers_count": 566,
+  "forks_count": 82,
+  "subscribers_count": 15,
+  "open_issues_count": 39,
+  "pushed_at": "2026-03-04T16:02:34Z",
+  "created_at": "2017-04-05T21:37:31Z",
+  "updated_at": "2026-12-21T00:53:40Z",
+  "language": "Python",
+  "topics": [
+    "data-visualization",
+    "dimensionality-reduction",
+    "manifold-learning",
+    "single-cell",
+    "unsupervised-learning"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 157141
+}

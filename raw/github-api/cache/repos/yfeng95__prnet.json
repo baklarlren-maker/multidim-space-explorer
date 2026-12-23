@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "yfeng95/PRNet",
+  "_fetched_at_utc": "2026-12-23T03:46:42.542444+00:00",
+  "_api_url": "https://api.github.com/repos/yfeng95/PRNet",
+  "full_name": "yfeng95/PRNet",
+  "html_url": "https://github.com/yfeng95/PRNet",
+  "description": "Joint 3D Face Reconstruction and Dense Alignment with Position Map Regression Network (ECCV 2018)",
+  "homepage": "http://openaccess.thecvf.com/content_ECCV_2018/papers/Yao_Feng_Joint_3D_Face_ECCV_2018_paper.pdf",
+  "stargazers_count": 5025,
+  "forks_count": 927,
+  "subscribers_count": 181,
+  "open_issues_count": 170,
+  "pushed_at": "2022-07-25T23:50:26Z",
+  "created_at": "2018-03-20T11:44:06Z",
+  "updated_at": "2026-12-23T03:08:26Z",
+  "language": "Python",
+  "topics": [
+    "3d",
+    "alignment",
+    "face",
+    "reconstruction",
+    "swap"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 7700
+}

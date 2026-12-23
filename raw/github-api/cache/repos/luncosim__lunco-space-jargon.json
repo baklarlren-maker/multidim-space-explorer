@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "LunCoSim/lunco-space-jargon",
+  "_fetched_at_utc": "2026-12-23T03:47:10.238240+00:00",
+  "_api_url": "https://api.github.com/repos/LunCoSim/lunco-space-jargon",
+  "full_name": "LunCoSim/lunco-space-jargon",
+  "html_url": "https://github.com/LunCoSim/lunco-space-jargon",
+  "description": "Cheatsheet of space jargon",
+  "homepage": "",
+  "stargazers_count": 12,
+  "forks_count": 0,
+  "subscribers_count": 2,
+  "open_issues_count": 0,
+  "pushed_at": "2025-01-22T00:14:21Z",
+  "created_at": "2022-05-28T13:46:08Z",
+  "updated_at": "2026-05-06T14:30:39Z",
+  "language": "多语言/文档",
+  "topics": [
+    "open-source",
+    "space",
+    "space-game"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 20
+}

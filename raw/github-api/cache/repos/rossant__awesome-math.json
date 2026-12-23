@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "rossant/awesome-math",
+  "_fetched_at_utc": "2026-12-23T03:46:04.837927+00:00",
+  "_api_url": "https://api.github.com/repos/rossant/awesome-math",
+  "full_name": "rossant/awesome-math",
+  "html_url": "https://github.com/rossant/awesome-math",
+  "description": "A curated list of awesome mathematics resources",
+  "homepage": "",
+  "stargazers_count": 17356,
+  "forks_count": 1688,
+  "subscribers_count": 273,
+  "open_issues_count": 0,
+  "pushed_at": "2026-12-11T21:01:36Z",
+  "created_at": "2015-09-02T09:42:31Z",
+  "updated_at": "2026-12-23T03:24:42Z",
+  "language": "Python",
+  "topics": [
+    "awesome",
+    "awesome-list",
+    "lecture-notes",
+    "list",
+    "mathematics"
+  ],
+  "license": "CC0-1.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 386
+}

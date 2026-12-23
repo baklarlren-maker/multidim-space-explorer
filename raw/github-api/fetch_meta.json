@@ -1,0 +1,15 @@
+{
+  "fetched_at_local": "2026-12-23 13:15:27",
+  "fetched_date": "2026-12-23",
+  "fetched_at_utc": "2026-12-23T05:15:27.753665+00:00",
+  "token_source": "gh_cli",
+  "rate_limit": {
+    "limit": 5000,
+    "remaining": 4988,
+    "reset": 1798006078
+  },
+  "mode": "curated",
+  "total_checked": 154,
+  "ok_count": 154,
+  "error_count": 0
+}

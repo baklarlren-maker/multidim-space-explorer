@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "tentone/geo-three",
+  "_fetched_at_utc": "2026-12-23T03:51:38.333641+00:00",
+  "_api_url": "https://api.github.com/repos/tentone/geo-three",
+  "full_name": "tentone/geo-three",
+  "html_url": "https://github.com/tentone/geo-three",
+  "description": "Tile based geographic world map visualization library for threejs",
+  "homepage": "https://tentone.github.io/geo-three/docs/",
+  "stargazers_count": 967,
+  "forks_count": 143,
+  "subscribers_count": 17,
+  "open_issues_count": 41,
+  "pushed_at": "2026-04-05T09:36:24Z",
+  "created_at": "2020-07-09T20:51:11Z",
+  "updated_at": "2026-12-20T22:39:52Z",
+  "language": "TypeScript",
+  "topics": [
+    "3d-tiles",
+    "geolocation",
+    "map",
+    "map-tiles",
+    "openstreetmap",
+    "threejs",
+    "webgl"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 27800
+}

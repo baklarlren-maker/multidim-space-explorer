@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "pragyaangaur/SETU",
+  "_fetched_at_utc": "2026-12-23T03:47:14.090977+00:00",
+  "_api_url": "https://api.github.com/repos/pragyaangaur/SETU",
+  "full_name": "pragyaangaur/setu",
+  "html_url": "https://github.com/pragyaangaur/setu",
+  "description": "An early warning system that forecasts solar storm currents in the North East Indian power grid. 114 live forecasts and 0 false alarms.",
+  "homepage": "http://pragyaangaur.dev/setu/",
+  "stargazers_count": 0,
+  "forks_count": 1,
+  "subscribers_count": 0,
+  "open_issues_count": 0,
+  "pushed_at": "2026-12-13T07:05:29Z",
+  "created_at": "2026-09-03T18:52:44Z",
+  "updated_at": "2026-12-13T06:48:17Z",
+  "language": "Python",
+  "topics": [
+    "grid-resilience",
+    "neural-network",
+    "physics-informed-machine-learning",
+    "power-grids",
+    "solar-physics",
+    "space-weather"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 6659
+}

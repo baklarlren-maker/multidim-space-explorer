@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "scipy/scipy",
+  "_fetched_at_utc": "2026-12-23T03:44:23.553825+00:00",
+  "_api_url": "https://api.github.com/repos/scipy/scipy",
+  "full_name": "scipy/scipy",
+  "html_url": "https://github.com/scipy/scipy",
+  "description": "SciPy library main repository",
+  "homepage": "https://scipy.org",
+  "stargazers_count": 15337,
+  "forks_count": 6270,
+  "subscribers_count": 345,
+  "open_issues_count": 2019,
+  "pushed_at": "2026-12-22T23:27:59Z",
+  "created_at": "2011-03-09T18:52:03Z",
+  "updated_at": "2026-12-22T15:38:39Z",
+  "language": "Python",
+  "topics": [
+    "algorithms",
+    "closember",
+    "python",
+    "scientific-computing",
+    "scipy"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 214646
+}

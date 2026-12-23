@@ -1,0 +1,28 @@
+{
+  "_ok": true,
+  "_requested_name": "gadget4/gadget4",
+  "_fetched_at_utc": "2026-12-23T03:43:11.649394+00:00",
+  "_api_url": "https://api.github.com/repos/gadget4/gadget4",
+  "full_name": "gadget4/gadget4",
+  "html_url": "https://github.com/gadget4/gadget4",
+  "description": "Config files for my GitHub profile.",
+  "homepage": "https://github.com/gadget4",
+  "stargazers_count": 0,
+  "forks_count": 0,
+  "subscribers_count": 1,
+  "open_issues_count": 0,
+  "pushed_at": "2022-05-13T21:12:49Z",
+  "created_at": "2022-05-13T21:12:37Z",
+  "updated_at": "2022-05-13T21:12:37Z",
+  "language": "多语言/文档",
+  "topics": [
+    "config",
+    "github-config"
+  ],
+  "license": "未声明",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 0
+}

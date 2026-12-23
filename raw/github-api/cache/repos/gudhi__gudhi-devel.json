@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "GUDHI/gudhi-devel",
+  "_fetched_at_utc": "2026-12-23T03:44:46.430952+00:00",
+  "_api_url": "https://api.github.com/repos/GUDHI/gudhi-devel",
+  "full_name": "GUDHI/gudhi-devel",
+  "html_url": "https://github.com/GUDHI/gudhi-devel",
+  "description": "The GUDHI library is a generic open source C++ library, with a Python interface, for Topological Data Analysis (TDA) and Higher Dimensional Geometry Understanding.",
+  "homepage": "https://gudhi.inria.fr/",
+  "stargazers_count": 336,
+  "forks_count": 94,
+  "subscribers_count": 12,
+  "open_issues_count": 189,
+  "pushed_at": "2026-12-18T08:12:38Z",
+  "created_at": "2019-03-07T08:34:04Z",
+  "updated_at": "2026-11-26T03:13:11Z",
+  "language": "C++",
+  "topics": [
+    "cpp17",
+    "persistent-homology",
+    "python",
+    "tda",
+    "topological-data-analysis",
+    "topology"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 52796
+}

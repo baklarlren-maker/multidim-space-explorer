@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "fanvanzh/3dtiles",
+  "_fetched_at_utc": "2026-12-23T03:51:23.938248+00:00",
+  "_api_url": "https://api.github.com/repos/fanvanzh/3dtiles",
+  "full_name": "fanvanzh/3dtiles",
+  "html_url": "https://github.com/fanvanzh/3dtiles",
+  "description": "The fastest tools for 3dtiles convert in the world!",
+  "homepage": "",
+  "stargazers_count": 2326,
+  "forks_count": 673,
+  "subscribers_count": 75,
+  "open_issues_count": 84,
+  "pushed_at": "2026-08-11T08:45:50Z",
+  "created_at": "2018-02-09T15:07:43Z",
+  "updated_at": "2026-12-17T20:26:44Z",
+  "language": "C++",
+  "topics": [
+    "3d-tiles",
+    "3dtiles",
+    "b3dm",
+    "cesium-3dtiles",
+    "gltf",
+    "osgb"
+  ],
+  "license": "Apache-2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 88814
+}

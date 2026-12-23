@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "wenhwu/awesome-remote-sensing-change-detection",
+  "_fetched_at_utc": "2026-12-23T03:46:23.326701+00:00",
+  "_api_url": "https://api.github.com/repos/wenhwu/awesome-remote-sensing-change-detection",
+  "full_name": "wenhwu/awesome-remote-sensing-change-detection",
+  "html_url": "https://github.com/wenhwu/awesome-remote-sensing-change-detection",
+  "description": "A comprehensive and up-to-date compilation of datasets, tools, methods, review papers, and competitions for remote sensing change detection.",
+  "homepage": "",
+  "stargazers_count": 2389,
+  "forks_count": 415,
+  "subscribers_count": 48,
+  "open_issues_count": 2,
+  "pushed_at": "2026-12-21T14:31:02Z",
+  "created_at": "2018-11-03T04:09:01Z",
+  "updated_at": "2026-12-22T13:52:48Z",
+  "language": "多语言/文档",
+  "topics": [
+    "awesome",
+    "change-detection",
+    "dataset",
+    "deep-learning",
+    "remote-sensing"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 1339
+}

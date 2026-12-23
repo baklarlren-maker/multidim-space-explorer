@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "SharpMap/SharpMap",
+  "_fetched_at_utc": "2026-12-23T03:47:26.389497+00:00",
+  "_api_url": "https://api.github.com/repos/SharpMap/SharpMap",
+  "full_name": "SharpMap/SharpMap",
+  "html_url": "https://github.com/SharpMap/SharpMap",
+  "description": "An easy-to-use mapping library for use in web and desktop applications",
+  "homepage": "",
+  "stargazers_count": 860,
+  "forks_count": 300,
+  "subscribers_count": 96,
+  "open_issues_count": 48,
+  "pushed_at": "2026-11-17T09:43:27Z",
+  "created_at": "2015-08-31T12:21:02Z",
+  "updated_at": "2026-12-03T04:57:18Z",
+  "language": "C#",
+  "topics": [
+    "gis",
+    "map",
+    "sharpmap"
+  ],
+  "license": "LGPL-2.1",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "develop",
+  "size_kb": 77902
+}

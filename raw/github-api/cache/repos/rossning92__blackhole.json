@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "rossning92/Blackhole",
+  "_fetched_at_utc": "2026-12-23T03:44:38.539851+00:00",
+  "_api_url": "https://api.github.com/repos/rossning92/Blackhole",
+  "full_name": "rossning92/Blackhole",
+  "html_url": "https://github.com/rossning92/Blackhole",
+  "description": "A blackhole simulation using OpenGL / C++.",
+  "homepage": "",
+  "stargazers_count": 519,
+  "forks_count": 77,
+  "subscribers_count": 6,
+  "open_issues_count": 14,
+  "pushed_at": "2024-12-02T02:05:20Z",
+  "created_at": "2020-08-29T08:17:02Z",
+  "updated_at": "2026-12-17T21:04:10Z",
+  "language": "C++",
+  "topics": [
+    "blackhole",
+    "computer-graphics",
+    "glsl",
+    "opengl",
+    "shader",
+    "simulation"
+  ],
+  "license": "未声明",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 21455
+}

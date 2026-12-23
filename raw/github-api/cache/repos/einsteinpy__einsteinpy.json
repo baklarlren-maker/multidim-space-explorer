@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "einsteinpy/einsteinpy",
+  "_fetched_at_utc": "2026-12-23T03:44:32.397755+00:00",
+  "_api_url": "https://api.github.com/repos/einsteinpy/einsteinpy",
+  "full_name": "einsteinpy/einsteinpy",
+  "html_url": "https://github.com/einsteinpy/einsteinpy",
+  "description": "Repository for the EinsteinPy core package :rocket:",
+  "homepage": "https://einsteinpy.com/",
+  "stargazers_count": 711,
+  "forks_count": 236,
+  "subscribers_count": 29,
+  "open_issues_count": 81,
+  "pushed_at": "2026-12-15T04:56:17Z",
+  "created_at": "2019-01-30T07:56:15Z",
+  "updated_at": "2026-12-19T14:01:02Z",
+  "language": "Python",
+  "topics": [
+    "general-relativity",
+    "geodesics",
+    "gravitational-physics",
+    "hacktoberfest",
+    "orbital-simulation",
+    "perihelion",
+    "space-physics"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 76644
+}

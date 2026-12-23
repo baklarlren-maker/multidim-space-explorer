@@ -1,0 +1,27 @@
+{
+  "_ok": true,
+  "_requested_name": "astropy/specutils",
+  "_fetched_at_utc": "2026-12-23T03:43:04.546412+00:00",
+  "_api_url": "https://api.github.com/repos/astropy/specutils",
+  "full_name": "astropy/specutils",
+  "html_url": "https://github.com/astropy/specutils",
+  "description": "An Astropy coordinated package for astronomical spectroscopy.  Maintainers: @rosteen @keflavich @eteq",
+  "homepage": "http://specutils.readthedocs.io/en/latest/",
+  "stargazers_count": 214,
+  "forks_count": 146,
+  "subscribers_count": 18,
+  "open_issues_count": 208,
+  "pushed_at": "2026-12-16T17:01:55Z",
+  "created_at": "2011-10-14T16:11:38Z",
+  "updated_at": "2026-12-10T09:43:15Z",
+  "language": "Python",
+  "topics": [
+    "astropy"
+  ],
+  "license": "未声明",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 17789
+}

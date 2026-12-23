@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "graphdeco-inria/gaussian-splatting",
+  "_fetched_at_utc": "2026-12-23T03:45:30.042794+00:00",
+  "_api_url": "https://api.github.com/repos/graphdeco-inria/gaussian-splatting",
+  "full_name": "graphdeco-inria/gaussian-splatting",
+  "html_url": "https://github.com/graphdeco-inria/gaussian-splatting",
+  "description": "Original reference implementation of \"3D Gaussian Splatting for Real-Time Radiance Field Rendering\"",
+  "homepage": "https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/",
+  "stargazers_count": 24771,
+  "forks_count": 3530,
+  "subscribers_count": 153,
+  "open_issues_count": 722,
+  "pushed_at": "2025-10-17T14:28:15Z",
+  "created_at": "2023-07-04T07:51:38Z",
+  "updated_at": "2026-12-23T02:12:40Z",
+  "language": "Python",
+  "topics": [
+    "computer-graphics",
+    "computer-vision",
+    "radiance-field"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 80569
+}

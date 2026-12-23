@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "pmndrs/drei",
+  "_fetched_at_utc": "2026-12-23T03:45:33.015593+00:00",
+  "_api_url": "https://api.github.com/repos/pmndrs/drei",
+  "full_name": "pmndrs/drei",
+  "html_url": "https://github.com/pmndrs/drei",
+  "description": "🥉 useful helpers for react-three-fiber",
+  "homepage": "https://docs.pmnd.rs/drei",
+  "stargazers_count": 10318,
+  "forks_count": 922,
+  "subscribers_count": 49,
+  "open_issues_count": 84,
+  "pushed_at": "2026-12-08T21:55:03Z",
+  "created_at": "2020-04-26T19:38:41Z",
+  "updated_at": "2026-12-23T03:03:31Z",
+  "language": "JavaScript",
+  "topics": [
+    "helpers",
+    "hooks",
+    "react",
+    "react-three-fiber",
+    "threejs"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 57552
+}

@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "astropy/astroquery",
+  "_fetched_at_utc": "2026-12-23T03:42:50.794873+00:00",
+  "_api_url": "https://api.github.com/repos/astropy/astroquery",
+  "full_name": "astropy/astroquery",
+  "html_url": "https://github.com/astropy/astroquery",
+  "description": "Functions and classes to access online data resources. Maintainers: @keflavich and @bsipocz",
+  "homepage": "http://astroquery.readthedocs.org/en/latest/",
+  "stargazers_count": 806,
+  "forks_count": 474,
+  "subscribers_count": 24,
+  "open_issues_count": 410,
+  "pushed_at": "2026-12-22T19:39:18Z",
+  "created_at": "2012-06-25T20:52:07Z",
+  "updated_at": "2026-12-18T13:36:10Z",
+  "language": "Python",
+  "topics": [
+    "astronomy",
+    "astropy",
+    "astropy-affiliated",
+    "closember",
+    "python"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 83738
+}

@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "visgl/deck.gl",
+  "_fetched_at_utc": "2026-12-23T03:43:39.046178+00:00",
+  "_api_url": "https://api.github.com/repos/visgl/deck.gl",
+  "full_name": "visgl/deck.gl",
+  "html_url": "https://github.com/visgl/deck.gl",
+  "description": "WebGL2 powered visualization framework",
+  "homepage": "https://deck.gl",
+  "stargazers_count": 14918,
+  "forks_count": 2326,
+  "subscribers_count": 1628,
+  "open_issues_count": 535,
+  "pushed_at": "2026-12-23T01:10:57Z",
+  "created_at": "2015-12-15T08:38:29Z",
+  "updated_at": "2026-12-23T03:31:26Z",
+  "language": "TypeScript",
+  "topics": [
+    "data-visualization",
+    "geospatial-analysis",
+    "javascript",
+    "maps",
+    "python",
+    "visualization",
+    "webgl"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 2971442
+}

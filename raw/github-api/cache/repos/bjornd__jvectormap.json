@@ -1,0 +1,29 @@
+{
+  "_ok": true,
+  "_requested_name": "bjornd/jvectormap",
+  "_fetched_at_utc": "2026-12-23T03:47:31.510410+00:00",
+  "_api_url": "https://api.github.com/repos/bjornd/jvectormap",
+  "full_name": "bjornd/jvectormap",
+  "html_url": "https://github.com/bjornd/jvectormap",
+  "description": "",
+  "homepage": "jvectormap.com",
+  "stargazers_count": 1392,
+  "forks_count": 419,
+  "subscribers_count": 79,
+  "open_issues_count": 163,
+  "pushed_at": "2024-04-13T11:26:23Z",
+  "created_at": "2012-01-29T15:52:49Z",
+  "updated_at": "2026-11-19T18:43:55Z",
+  "language": "JavaScript",
+  "topics": [
+    "choropleth",
+    "data-visualization",
+    "jquery"
+  ],
+  "license": "AGPL-3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 3035
+}

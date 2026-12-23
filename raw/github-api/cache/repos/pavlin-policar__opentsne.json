@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "pavlin-policar/openTSNE",
+  "_fetched_at_utc": "2026-12-23T03:45:00.090334+00:00",
+  "_api_url": "https://api.github.com/repos/pavlin-policar/openTSNE",
+  "full_name": "pavlin-policar/openTSNE",
+  "html_url": "https://github.com/pavlin-policar/openTSNE",
+  "description": "Extensible, parallel implementations of t-SNE",
+  "homepage": "https://opentsne.rtfd.io",
+  "stargazers_count": 1626,
+  "forks_count": 187,
+  "subscribers_count": 18,
+  "open_issues_count": 20,
+  "pushed_at": "2026-12-22T20:45:29Z",
+  "created_at": "2018-06-08T18:42:09Z",
+  "updated_at": "2026-12-21T13:38:32Z",
+  "language": "Python",
+  "topics": [
+    "dimensionality-reduction",
+    "embedding",
+    "machine-learning",
+    "tsne",
+    "visualization"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 85058
+}

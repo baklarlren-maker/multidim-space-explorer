@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "microsoft/aurora",
+  "_fetched_at_utc": "2026-12-23T03:45:49.489862+00:00",
+  "_api_url": "https://api.github.com/repos/microsoft/aurora",
+  "full_name": "microsoft/aurora",
+  "html_url": "https://github.com/microsoft/aurora",
+  "description": "Implementation of the Aurora model for Earth system forecasting",
+  "homepage": "https://microsoft.github.io/aurora",
+  "stargazers_count": 1061,
+  "forks_count": 186,
+  "subscribers_count": 17,
+  "open_issues_count": 64,
+  "pushed_at": "2026-12-21T12:45:22Z",
+  "created_at": "2024-07-15T14:23:39Z",
+  "updated_at": "2026-12-21T09:41:19Z",
+  "language": "Python",
+  "topics": [
+    "atmospheric-chemistry",
+    "aurora-model",
+    "deep-learning",
+    "foundation-models",
+    "ocean-waves",
+    "tropical-cyclone-tracking",
+    "weather-prediction"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 22771
+}

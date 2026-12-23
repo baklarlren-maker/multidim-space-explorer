@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "cmbant/CAMB",
+  "_fetched_at_utc": "2026-12-23T03:43:13.354192+00:00",
+  "_api_url": "https://api.github.com/repos/cmbant/CAMB",
+  "full_name": "cmbant/CAMB",
+  "html_url": "https://github.com/cmbant/CAMB",
+  "description": "Code for Anisotropies in the Microwave Background",
+  "homepage": "https://camb.info/",
+  "stargazers_count": 267,
+  "forks_count": 201,
+  "subscribers_count": 15,
+  "open_issues_count": 5,
+  "pushed_at": "2026-12-23T00:01:43Z",
+  "created_at": "2015-06-17T16:02:54Z",
+  "updated_at": "2026-12-19T20:42:56Z",
+  "language": "Fortran",
+  "topics": [
+    "21cm-signal",
+    "cosmic-microwave-background",
+    "cosmology",
+    "gravitational-lensing",
+    "large-scale-structure",
+    "python-package"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 179549
+}

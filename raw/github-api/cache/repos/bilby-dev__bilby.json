@@ -1,0 +1,27 @@
+{
+  "_ok": true,
+  "_requested_name": "lscsoft/bilby",
+  "_fetched_at_utc": "2026-12-23T03:43:09.394114+00:00",
+  "_api_url": "https://api.github.com/repos/lscsoft/bilby",
+  "full_name": "bilby-dev/bilby",
+  "html_url": "https://github.com/bilby-dev/bilby",
+  "description": "A unified framework for stochastic sampling packages and gravitational-wave inference in Python.",
+  "homepage": "https://bilby-dev.github.io/",
+  "stargazers_count": 133,
+  "forks_count": 160,
+  "subscribers_count": 10,
+  "open_issues_count": 116,
+  "pushed_at": "2026-12-03T08:04:23Z",
+  "created_at": "2018-11-17T23:48:11Z",
+  "updated_at": "2026-12-16T06:33:53Z",
+  "language": "Python",
+  "topics": [
+    "bayesian-inference"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 39673
+}

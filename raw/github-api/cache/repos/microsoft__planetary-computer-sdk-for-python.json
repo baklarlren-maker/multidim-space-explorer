@@ -1,0 +1,27 @@
+{
+  "_ok": true,
+  "_requested_name": "microsoft/planetary-computer-sdk-for-python",
+  "_fetched_at_utc": "2026-12-23T03:46:07.300740+00:00",
+  "_api_url": "https://api.github.com/repos/microsoft/planetary-computer-sdk-for-python",
+  "full_name": "microsoft/planetary-computer-sdk-for-python",
+  "html_url": "https://github.com/microsoft/planetary-computer-sdk-for-python",
+  "description": "Planetary Computer SDK for Python",
+  "homepage": "",
+  "stargazers_count": 85,
+  "forks_count": 21,
+  "subscribers_count": 6,
+  "open_issues_count": 12,
+  "pushed_at": "2026-12-21T16:32:02Z",
+  "created_at": "2021-03-31T19:52:20Z",
+  "updated_at": "2026-11-02T21:38:24Z",
+  "language": "Python",
+  "topics": [
+    "aiforearth"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 128
+}

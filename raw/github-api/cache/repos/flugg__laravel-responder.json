@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "flugg/laravel-responder",
+  "_fetched_at_utc": "2026-12-23T03:51:42.328982+00:00",
+  "_api_url": "https://api.github.com/repos/flugg/laravel-responder",
+  "full_name": "flugg/laravel-responder",
+  "html_url": "https://github.com/flugg/laravel-responder",
+  "description": "A Laravel Fractal package for building API responses, giving you the power of Fractal with Laravel's elegancy.",
+  "homepage": "",
+  "stargazers_count": 887,
+  "forks_count": 90,
+  "subscribers_count": 14,
+  "open_issues_count": 39,
+  "pushed_at": "2026-09-22T11:59:12Z",
+  "created_at": "2016-06-25T19:36:04Z",
+  "updated_at": "2026-12-17T02:16:06Z",
+  "language": "PHP",
+  "topics": [
+    "api",
+    "fractal",
+    "laravel",
+    "lumen",
+    "responder",
+    "transformer"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 1969
+}

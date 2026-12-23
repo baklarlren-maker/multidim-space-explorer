@@ -1,0 +1,31 @@
+{
+  "_ok": true,
+  "_requested_name": "shahar603/Launch-Dashboard-API",
+  "_fetched_at_utc": "2026-12-23T03:47:17.858045+00:00",
+  "_api_url": "https://api.github.com/repos/shahar603/Launch-Dashboard-API",
+  "full_name": "shahar603/Launch-Dashboard-API",
+  "html_url": "https://github.com/shahar603/Launch-Dashboard-API",
+  "description": "An Open Source REST API of Rocket Launch telemetry",
+  "homepage": "http://api.launchdashboard.space/v2/launches/latest/spacex",
+  "stargazers_count": 126,
+  "forks_count": 16,
+  "subscribers_count": 2,
+  "open_issues_count": 11,
+  "pushed_at": "2024-06-19T10:34:34Z",
+  "created_at": "2019-02-01T15:52:36Z",
+  "updated_at": "2026-12-16T16:38:30Z",
+  "language": "JavaScript",
+  "topics": [
+    "launch",
+    "rocketlab",
+    "space",
+    "spacex",
+    "telemetry"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 1745
+}

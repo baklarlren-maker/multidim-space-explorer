@@ -1,0 +1,33 @@
+{
+  "_ok": true,
+  "_requested_name": "jobovy/galpy",
+  "_fetched_at_utc": "2026-12-23T03:43:10.556233+00:00",
+  "_api_url": "https://api.github.com/repos/jobovy/galpy",
+  "full_name": "jobovy/galpy",
+  "html_url": "https://github.com/jobovy/galpy",
+  "description": "Galactic Dynamics in python",
+  "homepage": "https://www.galpy.org",
+  "stargazers_count": 286,
+  "forks_count": 122,
+  "subscribers_count": 16,
+  "open_issues_count": 63,
+  "pushed_at": "2026-12-23T03:34:07Z",
+  "created_at": "2011-09-13T03:20:30Z",
+  "updated_at": "2026-12-23T03:16:15Z",
+  "language": "Python",
+  "topics": [
+    "astronomy",
+    "astrophysics",
+    "astropy-affiliated",
+    "dynamics",
+    "physics",
+    "python",
+    "scientific-computing"
+  ],
+  "license": "BSD-3-Clause",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "main",
+  "size_kb": 134783
+}

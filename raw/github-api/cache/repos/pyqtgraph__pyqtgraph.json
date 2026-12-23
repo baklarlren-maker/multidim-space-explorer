@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "pyqtgraph/pyqtgraph",
+  "_fetched_at_utc": "2026-12-23T03:51:19.964740+00:00",
+  "_api_url": "https://api.github.com/repos/pyqtgraph/pyqtgraph",
+  "full_name": "pyqtgraph/pyqtgraph",
+  "html_url": "https://github.com/pyqtgraph/pyqtgraph",
+  "description": "Fast data visualization and GUI tools for scientific / engineering applications",
+  "homepage": "https://www.pyqtgraph.org",
+  "stargazers_count": 4460,
+  "forks_count": 1231,
+  "subscribers_count": 152,
+  "open_issues_count": 558,
+  "pushed_at": "2026-12-18T13:02:14Z",
+  "created_at": "2013-09-12T07:18:21Z",
+  "updated_at": "2026-12-20T02:55:25Z",
+  "language": "Python",
+  "topics": [
+    "hacktoberfest",
+    "numpy",
+    "python",
+    "qt",
+    "scientific-visualization",
+    "visualization"
+  ],
+  "license": "NOASSERTION",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 12873
+}
