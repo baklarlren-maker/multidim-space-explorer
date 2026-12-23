@@ -140,7 +140,7 @@ def ensure_wiki_space(state: dict[str, Any], allow_create: bool) -> str:
         raise RuntimeError("尚未创建知识空间，首次建仓请显式传入 --yes 确认。")
 
     payload = json.dumps({"name": SPACE_NAME, "description": SPACE_DESC, "open_sharing": "closed"}, ensure_ascii=False)
-    res = run_lark(["wiki", "spaces", "create", "--as", "user", "--yes", "--data", payload])
+    res = run_lark(["wiki", "spaces", "create", "--as", "user", "--yes", "--data", "-"], stdin_text=payload)
     space = res.get("data", {}).get("space", {})
     sid = space.get("space_id")
     if not sid:
@@ -170,7 +170,8 @@ def ensure_wiki_node(
         body["parent_node_token"] = parent_node_token
 
     res = run_lark(
-        ["wiki", "nodes", "create", "--as", "user", "--space-id", space_id, "--data", json.dumps(body, ensure_ascii=False)]
+        ["wiki", "nodes", "create", "--as", "user", "--space-id", space_id, "--data", "-"],
+        stdin_text=json.dumps(body, ensure_ascii=False),
     )
     node = res.get("data", {}).get("node", {})
     info = {
@@ -247,6 +248,17 @@ def sync_bitable(state: dict[str, Any], base_token: str) -> None:
     table_id = bt.get("table_id")
 
     if not table_id:
+        # 先查是否已有同名表（幂等防重）
+        try:
+            tlist = run_lark(["base", "+table-list", "--as", "user", "--base-token", base_token])
+            for tb in tlist.get("data", {}).get("tables", tlist.get("data", {}).get("items", [])):
+                if tb.get("name") == "每日更新与必读索引":
+                    table_id = tb.get("id") or tb.get("table_id")
+                    break
+        except Exception:
+            pass
+
+    if not table_id:
         # 创建 8 标准字段业务表
         fields_schema = [
             {"name": "标题", "type": "text"},
@@ -283,6 +295,8 @@ def sync_bitable(state: dict[str, Any], base_token: str) -> None:
                 "options": [{"name": "final"}, {"name": "draft"}],
             },
         ]
+        # 将 JSON 经安全参数传递，避免 cmd.exe 解析 & 符号
+        fields_str = json.dumps(fields_schema, ensure_ascii=False).replace("&", "与")
         res = run_lark(
             [
                 "base",
@@ -294,27 +308,21 @@ def sync_bitable(state: dict[str, Any], base_token: str) -> None:
                 "--name",
                 "每日更新与必读索引",
                 "--fields",
-                json.dumps(fields_schema, ensure_ascii=False),
+                fields_str,
             ]
         )
-        # 兼容不同返回结构提取 table_id
         d = res.get("data", res)
-        table_id = d.get("table_id") or d.get("id") or (d.get("table") or {}).get("table_id")
-        if not table_id:
-            # 查一次 table-list 兜底定位
-            tlist = run_lark(["base", "+table-list", "--as", "user", "--base-token", base_token])
-            for tb in tlist.get("data", {}).get("items", tlist.get("items", [])):
-                if tb.get("name") == "每日更新与必读索引":
-                    table_id = tb.get("table_id") or tb.get("id")
-                    break
+        tbl_obj = d.get("table") or {}
+        table_id = d.get("table_id") or d.get("id") or tbl_obj.get("id") or tbl_obj.get("table_id")
         if not table_id:
             raise RuntimeError(f"未能获取新建多维表格 table_id: {res}")
-        bt["table_id"] = table_id
-        bt.setdefault("synced_sources", [])
-        save_state(state)
         print(f"  [CREATED] 多维表格业务表 `每日更新与必读索引` (table_id={table_id})")
     else:
         print(f"  [REUSE] 多维表格业务表 (table_id={table_id})")
+
+    bt["table_id"] = table_id
+    bt.setdefault("synced_sources", [])
+    save_state(state)
 
     # 读取最新 CSV 记录，按「源链接」幂等去重，仅写入新增行
     with FEISHU_CSV.open("r", encoding="utf-8-sig") as f:
@@ -342,7 +350,17 @@ def sync_bitable(state: dict[str, Any], base_token: str) -> None:
         new_keys.append(src)
 
     if to_create:
-        payload = json.dumps({"create_records": to_create}, ensure_ascii=False)
+        # 清洗标题/摘要中可能触发 cmd.exe 断句的 & 字符为全角 ＆
+        clean_recs = []
+        for rec in to_create:
+            cr = {}
+            for k, v in rec.items():
+                if isinstance(v, str):
+                    cr[k] = v.replace("&", "＆")
+                else:
+                    cr[k] = v
+            clean_recs.append(cr)
+        payload = json.dumps({"create_records": clean_recs}, ensure_ascii=False)
         run_lark(
             [
                 "base",
