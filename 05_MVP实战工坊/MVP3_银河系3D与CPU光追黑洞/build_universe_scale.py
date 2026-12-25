@@ -16,6 +16,7 @@ ESA Gaia DR3 3,500 颗真实近邻恒星 → 银河系(含人马座A*) → 本�
 
 from __future__ import annotations
 
+import base64
 import csv
 import json
 import math
@@ -27,7 +28,22 @@ OUT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = OUT_DIR.parent.parent
 GAIA_CSV = ROOT_DIR / "raw" / "astronomy" / "gaia_dr3_real_stars.csv"
 FALLBACK_CSV = OUT_DIR / "gaia_dr3_real_stars.csv"
+TEX_DIR = ROOT_DIR / "raw" / "astronomy" / "planet_textures"
 HTML_OUT = OUT_DIR / "宇宙全尺度漫游_地球到可观测宇宙.html"
+
+
+def load_planet_textures_b64() -> dict[str, str]:
+    keys = [
+        "earth", "earth_clouds", "earth_night", "moon", "sun",
+        "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune",
+    ]
+    out: dict[str, str] = {}
+    for k in keys:
+        p = TEX_DIR / f"{k}.jpg"
+        if not p.exists():
+            raise FileNotFoundError(f"缺少真实 NASA 星球贴图：{p}")
+        out[k] = "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode("ascii")
+    return out
 
 
 def bp_rp_to_hex(bp_rp: float) -> str:
@@ -56,8 +72,9 @@ def load_gaia_stars() -> list[list]:
     return stars
 
 
-def build_html(gaia_stars: list[list]) -> str:
+def build_html(gaia_stars: list[list], tex_map: dict[str, str]) -> str:
     gaia_json = json.dumps(gaia_stars, separators=(",", ":"))
+    tex_json = json.dumps(tex_map, separators=(",", ":"))
     star_count = len(gaia_stars)
 
     return f"""<!DOCTYPE html>
@@ -284,8 +301,9 @@ def build_html(gaia_stars: list[list]) -> str:
 </div>
 
 <script>
-// ======================== 真实 ESA Gaia DR3 3,500 颗恒星数据 ========================
+// ======================== 真实 ESA Gaia DR3 3,500 颗恒星 & 12 张真实 NASA 星球贴图 ========================
 const GAIA_STARS = {gaia_json};
+const PLANET_TEX_B64 = {tex_json};
 
 // ======================== 10 大宇宙尺度定义 (对数坐标 S: 0.0 -> 10.0) ========================
 // S 映射到画面等效直径 D_meters = 10^(7.2 + S * 1.98)
@@ -581,7 +599,216 @@ function layerWeight(s, a, b, c, d) {{
   const t = (d-s)/(d-c); return t*t*(3-2*t);
 }}
 
-// 绘制发光球体（行星/太阳通用）
+// ======================== 零依赖原生 WebGL 真 3D 球面行星着色器引擎 (真实 NASA 影像) ========================
+const PlanetGL = (() => {{
+  const size = 384;
+  const glCv = document.createElement('canvas');
+  glCv.width = size; glCv.height = size;
+  const gl = glCv.getContext('webgl', {{ alpha: true, premultipliedAlpha: true, antialias: true }});
+  if(!gl) return {{ ok: false }};
+
+  const vsSrc = `
+    attribute vec2 aPos;
+    varying vec2 vPos;
+    void main() {{ vPos = aPos; gl_Position = vec4(aPos, 0.0, 1.0); }}
+  `;
+  const fsSrc = `
+    precision highp float;
+    varying vec2 vPos;
+    uniform sampler2D uDay, uCloud, uNight;
+    uniform float uRot, uCloudRot, uPitch, uTilt, uTime;
+    uniform int uMode; // 0=planet/moon, 1=earth(day+clouds+night+ocean+atm), 2=sun(solar plasma)
+    uniform vec3 uLightDir, uRimCol;
+    uniform float uRimPow;
+    const float PI = 3.14159265359;
+
+    void main() {{
+      vec2 p = vPos * 1.06; // 留出 6% 给外层真实大气层散射光晕
+      float r2 = dot(p, p);
+      float r = sqrt(r2);
+
+      // 球体外围物理大气光晕 (Earth/Venus/Mars/Gas Giants/Sun)
+      if(r >= 1.0) {{
+        if(uRimPow <= 0.01) discard;
+        float halo = exp(-(r - 1.0) * 28.0) * uRimPow * 0.85;
+        vec3 outerN = normalize(vec3(p, 0.0));
+        float sunSide = (uMode == 2) ? 1.0 : smoothstep(-0.35, 0.65, dot(outerN, uLightDir));
+        float a = clamp(halo * (0.25 + 0.75 * sunSide), 0.0, 1.0);
+        if(a < 0.004) discard;
+        gl_FragColor = vec4(uRimCol * a, a);
+        return;
+      }}
+
+      float z = sqrt(max(0.0, 1.0 - r2));
+      vec3 N = vec3(p.x, p.y, z); // 相机空间单位球面法线
+
+      // 1) 相机俯仰旋转 (绕 X 轴)
+      float cp = cos(uPitch), sp = sin(uPitch);
+      vec3 n1 = vec3(N.x, N.y * cp - N.z * sp, N.y * sp + N.z * cp);
+      // 2) 行星自转轴倾角 (绕 Z 轴)
+      float ct = cos(uTilt), st = sin(uTilt);
+      vec3 n2 = vec3(n1.x * ct - n1.y * st, n1.x * st + n1.y * ct, n1.z);
+
+      // 等距柱状投影 UV (u 经度无缝 Repeat, v 纬度北极=0 南极=1)
+      float lon = atan(n2.x, n2.z);
+      float lat = asin(clamp(n2.y, -1.0, 1.0));
+      float u = fract(lon / (2.0 * PI) + 0.5 + uRot);
+      float v = 0.5 - lat / PI;
+
+      vec3 col = vec3(0.0);
+      float ndotl = dot(N, uLightDir);
+
+      if(uMode == 2) {{
+        // 真实 NASA SDO 太阳光球层 + 双层对流米粒 + 物理临边昏暗
+        vec2 uv1 = vec2(fract(u + uTime * 0.012), v);
+        vec2 uv2 = vec2(fract(u - uTime * 0.007 + 0.35), clamp(v + sin(u * 12.0 + uTime * 0.5) * 0.008, 0.01, 0.99));
+        vec3 s1 = texture2D(uDay, uv1).rgb;
+        vec3 s2 = texture2D(uDay, uv2).rgb;
+        vec3 solar = mix(s1, s2, 0.35) * 1.28;
+        float limb = pow(max(0.05, z), 0.42);
+        vec3 hotCore = vec3(1.0, 0.98, 0.88);
+        vec3 edgeFire = vec3(1.0, 0.36, 0.06);
+        col = mix(edgeFire * solar, mix(solar, hotCore, 0.25), limb);
+      }} else if(uMode == 1) {{
+        // 真实 NASA 地球：Blue Marble 地表 + 海洋高光 + 实时独立云层 + 夕阳晨昏线 + Black Marble 夜间城市灯火 + 瑞利蓝大气！
+        vec3 dayTex = texture2D(uDay, vec2(u, v)).rgb;
+        float cloud = texture2D(uCloud, vec2(fract(u + uCloudRot), v)).r;
+        vec3 nightTex = texture2D(uNight, vec2(u, v)).rgb;
+
+        // 区分海洋与陆地计算太阳高光反射
+        float isOcean = smoothstep(0.02, 0.16, dayTex.b - max(dayTex.r, dayTex.g) * 0.88);
+        vec3 H = normalize(uLightDir + vec3(0.0, 0.0, 1.0));
+        float spec = pow(max(0.0, dot(N, H)), 38.0) * isOcean * (1.0 - cloud * 0.85) * 0.52;
+
+        // 柔和真实漫反射 + 极柔和物理大气日落过渡
+        float diff = smoothstep(-0.12, 0.25, ndotl) * (0.12 + 0.96 * max(0.0, ndotl));
+        float twilight = exp(-pow((ndotl + 0.01) / 0.15, 2.0)) * 0.075;
+        vec3 surface = mix(dayTex, vec3(0.96, 0.98, 1.0), clamp(cloud * 0.88, 0.0, 0.9));
+        vec3 dayLit = surface * (diff + 0.045) + vec3(1.0, 0.95, 0.85) * spec + vec3(0.95, 0.45, 0.16) * twilight;
+
+        // 夜间城市灯光（只在背阳黑夜面亮起，云层会柔和遮挡）
+        float nightMask = smoothstep(0.06, -0.20, ndotl);
+        vec3 cityGlow = nightTex * vec3(1.45, 1.12, 0.68) * nightMask * (1.0 - cloud * 0.45) * 1.95;
+
+        // 地球边缘瑞利散射蔚蓝大气层
+        float fresnel = pow(1.0 - z, 3.0);
+        float atmSun = smoothstep(-0.28, 0.45, ndotl);
+        vec3 atmCol = vec3(0.26, 0.66, 1.0) * fresnel * (0.16 + 0.95 * atmSun);
+        col = dayLit + cityGlow + atmCol;
+      }} else {{
+        // 真实 NASA 月球与其他七大行星：真实纹理 + 太阳方向立体阴影 + 个性化大气边缘散射
+        vec3 tex = texture2D(uDay, vec2(u, v)).rgb;
+        float diff = smoothstep(-0.18, 0.25, ndotl) * (0.06 + 1.02 * max(0.0, ndotl));
+        float fresnel = pow(1.0 - z, 3.2) * uRimPow * smoothstep(-0.25, 0.5, ndotl);
+        col = tex * (0.045 + diff) + uRimCol * fresnel * 0.72;
+      }}
+
+      // 丝滑抗锯齿边缘融合
+      float edgeA = 1.0 - smoothstep(0.982, 1.0, r);
+      gl_FragColor = vec4(col * edgeA, edgeA);
+    }}
+  `;
+
+  function compile(type, src) {{
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src); gl.compileShader(sh);
+    if(!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {{ console.error(gl.getShaderInfoLog(sh)); return null; }}
+    return sh;
+  }}
+  const prog = gl.createProgram();
+  const vs = compile(gl.VERTEX_SHADER, vsSrc), fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+  if(!vs || !fs) return {{ ok: false }};
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const aPos = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  const loc = {{
+    uDay: gl.getUniformLocation(prog, 'uDay'),
+    uCloud: gl.getUniformLocation(prog, 'uCloud'),
+    uNight: gl.getUniformLocation(prog, 'uNight'),
+    uRot: gl.getUniformLocation(prog, 'uRot'),
+    uCloudRot: gl.getUniformLocation(prog, 'uCloudRot'),
+    uPitch: gl.getUniformLocation(prog, 'uPitch'),
+    uTilt: gl.getUniformLocation(prog, 'uTilt'),
+    uTime: gl.getUniformLocation(prog, 'uTime'),
+    uMode: gl.getUniformLocation(prog, 'uMode'),
+    uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+    uRimCol: gl.getUniformLocation(prog, 'uRimCol'),
+    uRimPow: gl.getUniformLocation(prog, 'uRimPow'),
+  }};
+
+  const textures = {{}};
+  function loadTex(key, b64) {{
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([30,50,90,255]));
+    const img = new Image();
+    img.onload = () => {{
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      textures[key]._ready = true;
+    }};
+    img.src = b64;
+    tex._ready = false;
+    textures[key] = tex;
+  }}
+  for(const [k, b64] of Object.entries(PLANET_TEX_B64)) loadTex(k, b64);
+
+  const META = {{
+    earth:   {{ mode:1, tilt:0.41, rim:[0.28,0.68,1.0], rimP:0.95 }},
+    moon:    {{ mode:0, tilt:0.03, rim:[0.7,0.75,0.8],  rimP:0.00 }},
+    sun:     {{ mode:2, tilt:0.12, rim:[1.0,0.58,0.14], rimP:1.05 }},
+    mercury: {{ mode:0, tilt:0.01, rim:[0.7,0.65,0.6],  rimP:0.00 }},
+    venus:   {{ mode:0, tilt:0.05, rim:[0.98,0.82,0.48],rimP:0.62 }},
+    mars:    {{ mode:0, tilt:0.44, rim:[0.95,0.46,0.24],rimP:0.42 }},
+    jupiter: {{ mode:0, tilt:0.05, rim:[0.92,0.76,0.58],rimP:0.25 }},
+    saturn:  {{ mode:0, tilt:0.46, rim:[0.95,0.86,0.64],rimP:0.25 }},
+    uranus:  {{ mode:0, tilt:1.45, rim:[0.56,0.92,0.98],rimP:0.48 }},
+    neptune: {{ mode:0, tilt:0.49, rim:[0.30,0.55,1.0], rimP:0.55 }}
+  }};
+
+  function draw(targetCtx, key, px, py, r, rot, camPitch, lightDir, tSec) {{
+    if(r < 1.2 || !textures[key] || !textures[key]._ready) return false;
+    const m = META[key] || META.moon;
+    gl.viewport(0, 0, size, size);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(prog);
+
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textures[key]); gl.uniform1i(loc.uDay, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textures.earth_clouds || textures[key]); gl.uniform1i(loc.uCloud, 1);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, textures.earth_night || textures[key]); gl.uniform1i(loc.uNight, 2);
+
+    gl.uniform1f(loc.uRot, rot);
+    gl.uniform1f(loc.uCloudRot, rot * 0.16);
+    gl.uniform1f(loc.uPitch, camPitch * 0.45);
+    gl.uniform1f(loc.uTilt, m.tilt);
+    gl.uniform1f(loc.uTime, tSec);
+    gl.uniform1i(loc.uMode, m.mode);
+    const lLen = Math.hypot(lightDir[0], lightDir[1], lightDir[2]) || 1;
+    gl.uniform3f(loc.uLightDir, lightDir[0]/lLen, lightDir[1]/lLen, lightDir[2]/lLen);
+    gl.uniform3f(loc.uRimCol, m.rim[0], m.rim[1], m.rim[2]);
+    gl.uniform1f(loc.uRimPow, m.rimP);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    const drawR = r * 1.06; // 对应着色器中 1.06 留白，确保球体真实半径精确等于 r
+    targetCtx.drawImage(glCv, px - drawR, py - drawR, drawR * 2, drawR * 2);
+    return true;
+  }}
+  return {{ ok: true, draw }};
+}})();
+
+// 降级发光球体（仅当极端无 WebGL 环境或像素极小时启用）
 function drawLitSphere(px, py, r, cLight, cDark, lightDirX=-0.65, lightDirY=-0.45, glow=null) {{
   if(r < 0.8) return;
   if(glow) {{
@@ -591,173 +818,82 @@ function drawLitSphere(px, py, r, cLight, cDark, lightDirX=-0.65, lightDirY=-0.4
   }}
   const gx = px + r*lightDirX*0.5, gy = py + r*lightDirY*0.5;
   const gr = ctx.createRadialGradient(gx, gy, r*0.12, px, py, r);
-  gr.addColorStop(0, cLight);
-  gr.addColorStop(0.7, cDark);
-  gr.addColorStop(1, '#050811');
-  ctx.fillStyle = gr;
-  ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
+  gr.addColorStop(0, cLight); gr.addColorStop(0.7, cDark); gr.addColorStop(1, '#050811');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
 }}
 
-// 绘制精细地球（程序化大陆、云层、蓝色大气层光晕）
-function drawEarthDetailed(px, py, r, rot) {{
+// 绘制真实 NASA 地球（优先 WebGL 真实蓝大理石+云层+夜灯+瑞利大气）
+function drawEarthDetailed(px, py, r, rot, lightDir=[-0.72, 0.25, 0.65]) {{
   if(r < 1.2) return;
-  // 大气层瑞利散射蓝光
-  const atm = ctx.createRadialGradient(px, py, r*0.85, px, py, r*1.38);
-  atm.addColorStop(0, 'rgba(76,201,240,0.48)');
-  atm.addColorStop(0.55, 'rgba(56,145,255,0.16)');
+  // 外层柔和宇宙瑞利大气辉光
+  const atm = ctx.createRadialGradient(px, py, r*0.88, px, py, r*1.32);
+  atm.addColorStop(0, 'rgba(72,188,255,0.34)');
+  atm.addColorStop(0.5, 'rgba(42,126,245,0.10)');
   atm.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = atm;
-  ctx.beginPath(); ctx.arc(px, py, r*1.38, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = atm; ctx.beginPath(); ctx.arc(px, py, r*1.32, 0, Math.PI*2); ctx.fill();
+  if(PlanetGL.ok && PlanetGL.draw(ctx, 'earth', px, py, r, rot, pitch, lightDir, timeSec)) return;
+  drawLitSphere(px, py, r, '#3aa3ff', '#0d3f8f');
+}}
 
+// 绘制真实 NASA 太阳（SDO 光球贴图 + 多层日冕）
+function drawSunDetailed(px, py, r, t) {{
+  if(r < 1.2) return;
+  const gOuter = ctx.createRadialGradient(px, py, r*0.75, px, py, r*3.4);
+  gOuter.addColorStop(0, 'rgba(255,235,160,0.85)');
+  gOuter.addColorStop(0.26, 'rgba(255,155,48,0.42)');
+  gOuter.addColorStop(0.58, 'rgba(255,88,20,0.12)');
+  gOuter.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gOuter; ctx.beginPath(); ctx.arc(px, py, r*3.4, 0, Math.PI*2); ctx.fill();
+  if(PlanetGL.ok && PlanetGL.draw(ctx, 'sun', px, py, r, t*0.025, pitch, [0,0,1], t)) return;
+  drawLitSphere(px, py, r, '#fff5b8', '#e86812');
+}}
+
+// 绘制逼真土星多层次冰晶光环（含卡西尼环缝与 C/B/A 环层次）
+function drawSaturnRingsHalf(px, py, r, isFront) {{
   ctx.save();
-  ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.clip();
-
-  // 深海基底
-  const ocean = ctx.createRadialGradient(px - r*0.35, py - r*0.28, r*0.1, px, py, r*1.1);
-  ocean.addColorStop(0, '#3aa3ff');
-  ocean.addColorStop(0.6, '#1353a8');
-  ocean.addColorStop(1, '#06193a');
-  ctx.fillStyle = ocean;
-  ctx.fillRect(px-r, py-r, r*2, r*2);
-
-  // 程序化旋转大陆板块（亚欧、非洲、美洲、澳洲示意轮廓）
-  if(r > 8) {{
-    const blobs = [
-      {{ lon:0.3,  lat:0.32, rx:0.42, ry:0.25, c:'#2d9e64' }},  // 欧亚
-      {{ lon:0.22, lat:-0.12,rx:0.22, ry:0.28, c:'#c9a75c' }},  // 非洲/撒哈拉
-      {{ lon:2.4,  lat:0.25, rx:0.26, ry:0.26, c:'#339d69' }},  // 北美
-      {{ lon:2.85, lat:-0.32,rx:0.17, ry:0.24, c:'#2f8c59' }},  // 南美
-      {{ lon:1.15, lat:-0.42,rx:0.16, ry:0.12, c:'#c48a52' }}   // 澳洲
-    ];
-    for(const b of blobs) {{
-      const ang = b.lon + rot;
-      const sx = Math.sin(ang);
-      const cz = Math.cos(ang);
-      if(cz > -0.25) {{
-        const cx = px + sx * r * 0.82 * Math.cos(b.lat);
-        const cy = py - Math.sin(b.lat) * r * 0.85;
-        ctx.fillStyle = b.c;
-        ctx.globalAlpha = Math.min(0.92, (cz + 0.35));
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, r*b.rx*Math.max(0.25, Math.abs(cz)), r*b.ry, 0.15, 0, Math.PI*2);
-        ctx.fill();
-      }}
-    }}
-    ctx.globalAlpha = 1;
-    // 极地冰盖
-    ctx.fillStyle = 'rgba(235,248,255,0.85)';
-    ctx.beginPath(); ctx.ellipse(px, py - r*0.92, r*0.55, r*0.16, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(px, py + r*0.93, r*0.48, r*0.14, 0, 0, Math.PI*2); ctx.fill();
-
-    // 轻盈云带
-    ctx.strokeStyle = 'rgba(255,255,255,0.34)';
-    ctx.lineWidth = Math.max(1.2, r*0.05);
-    for(let k=-2; k<=2; k++) {{
-      const offset = ((rot*1.3 + k*1.1) % (Math.PI*2)) - Math.PI;
-      ctx.beginPath();
-      ctx.arc(px + offset*r*0.22, py + k*r*0.28, r*0.42, 0.2, 1.3);
-      ctx.stroke();
-    }}
+  ctx.translate(px, py); ctx.rotate(-0.36);
+  const startA = isFront ? 0 : Math.PI, endA = isFront ? Math.PI : Math.PI*2;
+  const bands = [
+    [2.32, 0.14, isFront ? 'rgba(205,186,154,0.52)' : 'rgba(180,162,134,0.36)'], // A 外环
+    [2.08, 0.06, 'rgba(18,16,22,0.55)'],                                          // 卡西尼暗缝！
+    [1.82, 0.28, isFront ? 'rgba(242,224,186,0.82)' : 'rgba(210,192,158,0.58)'], // B 明亮主环
+    [1.46, 0.15, isFront ? 'rgba(175,158,132,0.42)' : 'rgba(145,130,108,0.28)']  // C 透明内环
+  ];
+  for(const [mult, wMult, col] of bands) {{
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(1.0, r * wMult);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * mult, r * mult * 0.28, 0, startA, endA);
+    ctx.stroke();
   }}
-
-  // 晨昏线立体阴影（右侧背阳）
-  const sh = ctx.createRadialGradient(px - r*0.42, py - r*0.32, r*0.2, px + r*0.15, py + r*0.1, r*1.15);
-  sh.addColorStop(0, 'rgba(255,255,255,0.08)');
-  sh.addColorStop(0.58, 'rgba(0,0,0,0)');
-  sh.addColorStop(0.84, 'rgba(3,9,24,0.62)');
-  sh.addColorStop(1, 'rgba(1,4,12,0.92)');
-  ctx.fillStyle = sh;
-  ctx.fillRect(px-r, py-r, r*2, r*2);
   ctx.restore();
 }}
 
-// 绘制太阳（带动态日冕光芒）
-function drawSunDetailed(px, py, r, t) {{
-  if(r < 1.2) return;
-  const gOuter = ctx.createRadialGradient(px, py, r*0.5, px, py, r*3.8);
-  gOuter.addColorStop(0, 'rgba(255,245,190,0.95)');
-  gOuter.addColorStop(0.25, 'rgba(255,180,60,0.52)');
-  gOuter.addColorStop(0.55, 'rgba(255,105,30,0.16)');
-  gOuter.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = gOuter;
-  ctx.beginPath(); ctx.arc(px, py, r*3.8, 0, Math.PI*2); ctx.fill();
-
-  const core = ctx.createRadialGradient(px - r*0.2, py - r*0.2, r*0.1, px, py, r);
-  core.addColorStop(0, '#ffffff');
-  core.addColorStop(0.45, '#ffe885');
-  core.addColorStop(0.82, '#ff982b');
-  core.addColorStop(1, '#d9480f');
-  ctx.fillStyle = core;
-  ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.fill();
-
-  // 日珥闪耀环（近距可见）
-  if(r > 22) {{
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,160,60,0.45)';
-    ctx.lineWidth = Math.max(1.5, r*0.035);
-    for(let k=0; k<5; k++) {{
-      const a = k*1.25 + t*0.22;
-      const sx = px + Math.cos(a)*r*0.98, sy = py + Math.sin(a)*r*0.98;
-      ctx.beginPath();
-      ctx.arc(sx, sy, r*0.18*(0.7+0.3*Math.sin(t*1.8+k)), a-1.1, a+1.1);
-      ctx.stroke();
-    }}
-    ctx.restore();
-  }}
-}}
-
-// 绘制土星/木星/通用行星（含土星前后半环立体遮挡）
-function drawPlanetBody(p, px, py, r, t) {{
+// 绘制真实 NASA 八大行星（含太阳动态方向光照 + 土星多带光环前后立体遮挡）
+function drawPlanetBody(p, px, py, r, t, lightDir=[-0.7, 0.25, 0.65]) {{
   if(r < 0.8) return;
-  if(p.key === 'earth') {{ drawEarthDetailed(px, py, r, t*0.45); return; }}
-
-  // 土星后半光环
-  if(p.rings && r > 2.5) {{
-    ctx.save();
-    ctx.translate(px, py); ctx.rotate(-0.36);
-    ctx.strokeStyle = 'rgba(225,200,152,0.58)'; ctx.lineWidth = Math.max(1.5, r*0.32);
-    ctx.beginPath(); ctx.ellipse(0, 0, r*2.15, r*0.62, 0, Math.PI, Math.PI*2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(170,145,105,0.42)'; ctx.lineWidth = Math.max(1.0, r*0.14);
-    ctx.beginPath(); ctx.ellipse(0, 0, r*1.65, r*0.47, 0, Math.PI, Math.PI*2); ctx.stroke();
-    ctx.restore();
-  }}
-
-  drawLitSphere(px, py, r, p.col, p.col2, -0.55, -0.45);
-
-  // 木星条纹与大红斑
-  if(p.banded && r > 6) {{
-    ctx.save();
-    ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI*2); ctx.clip();
-    const bands = [-0.55,-0.28,0.02,0.32,0.58];
-    bands.forEach((b, idx) => {{
-      ctx.fillStyle = idx%2===0 ? 'rgba(165,92,48,0.42)' : 'rgba(255,235,205,0.28)';
-      ctx.fillRect(px-r, py+b*r, r*2, r*0.18);
-    }});
-    // 大红斑
-    const grsX = px + Math.sin(t*0.7)*r*0.45;
-    ctx.fillStyle = 'rgba(218,78,42,0.75)';
-    ctx.beginPath(); ctx.ellipse(grsX, py+r*0.26, r*0.26, r*0.15, 0, 0, Math.PI*2); ctx.fill();
-    ctx.restore();
-  }}
-
-  // 天王星竖直细环
+  if(p.rings && r > 2.4) drawSaturnRingsHalf(px, py, r, false);
   if(p.urRing && r > 4) {{
     ctx.save(); ctx.translate(px, py); ctx.rotate(1.38);
-    ctx.strokeStyle = 'rgba(155,235,245,0.4)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.ellipse(0, 0, r*1.7, r*0.42, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(165,235,248,0.38)'; ctx.lineWidth = Math.max(1.0, r*0.09);
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.75, r*0.42, 0, Math.PI, Math.PI*2); ctx.stroke();
     ctx.restore();
   }}
 
-  // 土星前半光环
-  if(p.rings && r > 2.5) {{
-    ctx.save();
-    ctx.translate(px, py); ctx.rotate(-0.36);
-    ctx.strokeStyle = 'rgba(238,215,168,0.78)'; ctx.lineWidth = Math.max(1.5, r*0.32);
-    ctx.beginPath(); ctx.ellipse(0, 0, r*2.15, r*0.62, 0, 0, Math.PI); ctx.stroke();
-    ctx.strokeStyle = 'rgba(185,158,118,0.52)'; ctx.lineWidth = Math.max(1.0, r*0.14);
-    ctx.beginPath(); ctx.ellipse(0, 0, r*1.65, r*0.47, 0, 0, Math.PI); ctx.stroke();
+  const rotSpd = p.key === 'jupiter' ? 0.11 : (p.key === 'venus' ? -0.015 : 0.055);
+  if(p.key === 'earth') {{
+    drawEarthDetailed(px, py, r, t * 0.065 + 0.18, lightDir);
+  }} else if(!(PlanetGL.ok && PlanetGL.draw(ctx, p.key, px, py, r, t * rotSpd + p.phase, pitch, lightDir, t))) {{
+    drawLitSphere(px, py, r, p.col, p.col2, -0.55, -0.45);
+  }}
+
+  if(p.urRing && r > 4) {{
+    ctx.save(); ctx.translate(px, py); ctx.rotate(1.38);
+    ctx.strokeStyle = 'rgba(165,235,248,0.55)'; ctx.lineWidth = Math.max(1.0, r*0.09);
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.75, r*0.42, 0, 0, Math.PI); ctx.stroke();
     ctx.restore();
   }}
+  if(p.rings && r > 2.4) drawSaturnRingsHalf(px, py, r, true);
 }}
 
 // 绘制 3D 轨道圆环
@@ -818,43 +954,43 @@ function renderFrame() {{
     ctx.save(); ctx.globalAlpha = wEarth;
     const zoomF = Math.pow(3.2, 0.45 - S);
     const sc = baseScale * zoomF;
-    const earthR = Math.max(2, Math.min(W*0.36, 76 * zoomF));
+    const earthR = Math.max(2, Math.min(W*0.36, 118 * zoomF));
 
     // ISS 低轨 & 同步轨道 & 月球轨道
     if(showOrbits) {{
-      drawOrbit3D(0.46, 0.88, sc, 'rgba(56,211,159,0.45)', [3,3]);
-      drawOrbit3D(0.92, 0.04, sc, 'rgba(76,201,240,0.28)', [5,5]);
-      drawOrbit3D(2.15, 0.09, sc, 'rgba(245,183,76,0.48)');
+      drawOrbit3D(0.68, 0.88, sc, 'rgba(56,211,159,0.45)', [3,3]);
+      drawOrbit3D(1.18, 0.04, sc, 'rgba(76,201,240,0.25)', [5,5]);
+      drawOrbit3D(2.25, 0.09, sc, 'rgba(245,183,76,0.46)');
     }}
 
     // 月球位置
     const mAng = timeSec * 0.42 + 0.8;
-    const mPos = proj3(2.15*Math.cos(mAng), 0.19*Math.sin(mAng), 2.15*Math.sin(mAng), sc);
+    const mPos = proj3(2.25*Math.cos(mAng), 0.19*Math.sin(mAng), 2.25*Math.sin(mAng), sc);
     const ePos = proj3(0, 0, 0, sc);
     const moonR = Math.max(2.5, earthR * 0.27);
+    const sunDirEarth = [-0.76, 0.24, 0.60];
 
-    // 深度排序：月球在地球前还是后
+    // 深度排序：月球在地球前还是后（均采用真实 NASA WebGL 球面贴图！）
     const drawMoon = () => {{
-      drawLitSphere(mPos.x, mPos.y, moonR * mPos.f, '#e3e6ee', '#7d8392', -0.6, -0.35);
-      // 月球环形山点缀
-      if(moonR > 8) {{
-        ctx.fillStyle = 'rgba(55,60,72,0.35)';
-        ctx.beginPath(); ctx.arc(mPos.x - moonR*0.25, mPos.y - moonR*0.12, moonR*0.18, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(mPos.x + moonR*0.22, mPos.y + moonR*0.24, moonR*0.14, 0, Math.PI*2); ctx.fill();
+      const mr = moonR * mPos.f;
+      if(!(PlanetGL.ok && PlanetGL.draw(ctx, 'moon', mPos.x, mPos.y, mr, timeSec*0.03 + 0.2, pitch, sunDirEarth, timeSec))) {{
+        drawLitSphere(mPos.x, mPos.y, mr, '#e3e6ee', '#7d8392', -0.6, -0.35);
       }}
       if(showLabels) {{
         ctx.fillStyle = '#f5b74c'; ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center';
-        ctx.fillText('🌙 月球 (38.4万 km)', mPos.x, mPos.y - moonR*mPos.f - 10);
+        const mxLbl = Math.max(76, Math.min(W - 76, mPos.x));
+        ctx.fillText('🌙 月球 (38.4万 km)', mxLbl, mPos.y - mr - 10);
       }}
-      clickableHits.push({{ key:'moon', x:mPos.x, y:mPos.y, r:Math.max(18, moonR*1.4) }});
+      clickableHits.push({{ key:'moon', x:mPos.x, y:mPos.y, r:Math.max(18, mr*1.4) }});
     }};
     const drawEarth = () => {{
-      drawEarthDetailed(ePos.x, ePos.y, earthR, timeSec*0.35);
+      // 初始朝向东亚/中国/太平洋昼面 + 欧美夜间城市灯光晨昏线！
+      drawEarthDetailed(ePos.x, ePos.y, earthR, timeSec*0.025 + 0.22, sunDirEarth);
       // ISS 亮点
       const issA = timeSec * 1.9;
-      const issP = proj3(0.46*Math.cos(issA), 0.36*Math.sin(issA), 0.46*Math.sin(issA), sc);
+      const issP = proj3(0.68*Math.cos(issA), 0.52*Math.sin(issA), 0.68*Math.sin(issA), sc);
       if(issP.z > -0.2 || earthR < 40) {{
-        ctx.fillStyle = '#38d39f'; ctx.beginPath(); ctx.arc(issP.x, issP.y, 3, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#38d39f'; ctx.beginPath(); ctx.arc(issP.x, issP.y, 3.2, 0, Math.PI*2); ctx.fill();
         if(showLabels && zoomF > 0.55) {{
           ctx.fillStyle = '#38d39f'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'left';
           ctx.fillText('🛰️ 空间站轨道 (408km)', issP.x+7, issP.y+3);
@@ -862,7 +998,7 @@ function renderFrame() {{
       }}
       if(showLabels) {{
         ctx.fillStyle = '#4cc9f0'; ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
-        ctx.fillText('🌍 地球 (直径 12,742 km)', ePos.x, ePos.y + earthR + 20);
+        ctx.fillText('🌍 地球 (NASA 真实蓝大理石 · 直径 12,742 km)', ePos.x, ePos.y + earthR + 22);
       }}
       clickableHits.push({{ key:'earth', x:ePos.x, y:ePos.y, r:Math.max(24, earthR) }});
     }};
@@ -932,9 +1068,11 @@ function renderFrame() {{
       const z = pl.visR * Math.sin(ang);
       const y = Math.sin(ang) * pl.visR * Math.sin(pl.inc);
       const pp = proj3(x, y, z, sc);
-      const pr = Math.max(2.2, Math.min(34, pl.sz * Math.pow(zoomF, 0.35) * pp.f));
+      const pr = Math.max(2.6, Math.min(44, pl.sz * Math.pow(zoomF, 0.35) * pp.f * 1.15));
+      // 计算从该行星指向太阳中心的真实 3D 光照方向！
+      const dxL = sunP.x - pp.x, dyL = -(sunP.y - pp.y), dzL = (sunP.z - pp.z) * 180 + 95;
       drawList.push({{ z: pp.z, draw: () => {{
-        drawPlanetBody(pl, pp.x, pp.y, pr, timeSec);
+        drawPlanetBody(pl, pp.x, pp.y, pr, timeSec, [dxL, dyL, dzL]);
         // 选中高亮环
         if(selectedBody === pl.key) {{
           ctx.strokeStyle = '#f5b74c'; ctx.lineWidth = 1.6;
@@ -1446,9 +1584,10 @@ renderFrame();
 
 def main() -> None:
     stars = load_gaia_stars()
-    html = build_html(stars)
+    tex_map = load_planet_textures_b64()
+    html = build_html(stars, tex_map)
     HTML_OUT.write_text(html, encoding="utf-8")
-    print(f"[OK] 全尺度宇宙交互漫游已生成: {HTML_OUT} ({HTML_OUT.stat().st_size / 1024:.1f} KB, 内嵌真实 Gaia 恒星 {len(stars)} 颗)")
+    print(f"[OK] 全尺度宇宙交互漫游 (WebGL NASA 真实星体版) 已生成: {HTML_OUT} ({HTML_OUT.stat().st_size / 1024:.1f} KB, 真实 Gaia 恒星 {len(stars)} 颗, NASA 星球贴图 {len(tex_map)} 张)")
 
 
 if __name__ == "__main__":
