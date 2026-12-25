@@ -21,14 +21,14 @@
     justify-content:space-between; gap:12px; flex-shrink:0; z-index:20;
   }
   .brand { display:flex; align-items:center; gap:10px; }
-  .brand h1 { font-size:15.5px; font-weight:700; letter-spacing:0.3px; }
+  .brand h1 { font-size:14.5px; font-weight:700; letter-spacing:0.2px; white-space:nowrap; }
   .brand h1 span { color:var(--cyan); }
-  .badge { font-size:11px; padding:2px 8px; border-radius:99px; background:rgba(76,201,240,0.14); border:1px solid rgba(76,201,240,0.4); color:var(--cyan); }
-  .top-actions { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .badge { font-size:10.5px; padding:2px 7px; border-radius:99px; background:rgba(76,201,240,0.14); border:1px solid rgba(76,201,240,0.4); color:var(--cyan); white-space:nowrap; }
+  .top-actions { display:flex; align-items:center; gap:5px; flex-wrap:nowrap; }
   button {
     background:#152342; color:var(--text); border:1px solid #2b4475;
-    padding:5px 10px; border-radius:7px; cursor:pointer; font-size:12px;
-    transition:all 0.15s ease; font-family:inherit;
+    padding:4px 8px; border-radius:7px; cursor:pointer; font-size:11.5px;
+    transition:all 0.15s ease; font-family:inherit; white-space:nowrap;
   }
   button:hover { border-color:var(--cyan); background:#1b2e56; }
   button.active { background:var(--cyan); color:#041022; border-color:var(--cyan); font-weight:700; }
@@ -140,16 +140,18 @@
 <body>
 <header>
   <div class="brand">
-    <h1>宇宙全尺度 3D 交互漫游 · <span>地球 → 八大行星 → 银河系 → 可观测宇宙</span></h1>
-    <span class="badge">内嵌 ESA Gaia DR3 真实 3500 颗恒星</span>
+    <h1>宇宙全尺度 3D 漫游 · <span>地球→八大行星→银河系→可观测宇宙</span></h1>
+    <span class="badge">ESA Gaia 真实 3500 星</span>
   </div>
   <div class="top-actions">
-    <button id="btnTour" class="gold-btn">🚀 一键宇宙巡航 (由近及远)</button>
-    <button id="btnZoomIn">＋ 放大</button>
-    <button id="btnZoomOut">－ 缩小</button>
-    <button id="btnOrbits" class="active">轨道与标尺</button>
-    <button id="btnLabels" class="active">天体标注</button>
-    <button id="btnReset">复位视角</button>
+    <button id="btnTour" class="gold-btn">🚀 一键宇宙巡航</button>
+    <button id="btnRevTour">🔁 返航</button>
+    <button id="btnVoice">🎙️ 旁白:关</button>
+    <button id="btnZoomIn">＋放大</button>
+    <button id="btnZoomOut">－缩小</button>
+    <button id="btnOrbits" class="active">轨道</button>
+    <button id="btnLabels" class="active">标注</button>
+    <button id="btnReset">复位</button>
   </div>
 </header>
 
@@ -173,6 +175,7 @@
     <div class="planet-chips" id="planetChips"></div>
 
     <div class="bottom-dock">
+      <div id="tourCaption" style="font-size:12.5px;font-weight:700;color:#fff3d1;text-align:center;padding-bottom:2px;">🌍 欢迎登船！地球与月球正实时公转，点击上方【🚀 一键宇宙巡航】自动飞越八大行星→银河系→930亿光年可观测宇宙！</div>
       <div class="dock-row">
         <span style="color:var(--green);font-weight:700;white-space:nowrap;">🔎 放大 (地球)</span>
         <input type="range" id="scaleSlider" min="0" max="10" step="0.005" value="0.45" />
@@ -484,10 +487,15 @@ window.addEventListener('resize', resize);
 let S = 0.45, targetS = 0.45;
 let yaw = 0.4, pitch = 0.32, targetYaw = 0.4, targetPitch = 0.32;
 let timeSec = 0, timeSpeed = 1.0;
-let showOrbits = true, showLabels = true, tourActive = false;
+let showOrbits = true, showLabels = true, tourActive = false, tourDir = 1, voiceOn = false;
 let selectedBody = 'earth';
 let drag = false, lx = 0, ly = 0;
 let clickableHits = []; // 每帧收集可点击天体屏幕坐标
+
+function speakText(txt) {
+  if(!voiceOn || !('speechSynthesis' in window)) return;
+  try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang='zh-CN'; u.rate=1.08; window.speechSynthesis.speak(u); } catch(_){}
+}
 
 // 3D 投影核心
 function proj3(x, y, z, scalePx) {
@@ -709,14 +717,18 @@ function drawOrbit3D(radius, inc, scalePx, color, dash=null) {
 
 // ======================== 各尺度图层渲染 ========================
 function renderFrame() {
-  // 平滑插值相机与尺度
+  // 平滑插值相机与尺度（未拖拽时带微幅电影感巡航自转，画面始终充满生命力）
   S += (targetS - S) * 0.11;
+  if(!drag) targetYaw += tourActive ? 0.0045 : 0.0014;
   yaw += (targetYaw - yaw) * 0.12;
   pitch += (targetPitch - pitch) * 0.12;
   if(tourActive) {
-    targetS = Math.min(9.95, targetS + 0.0085);
-    targetYaw += 0.004;
-    if(targetS >= 9.94) { tourActive = false; document.getElementById('btnTour').classList.remove('active'); }
+    // 在关键奇观尺度放慢巡航速度，方便仔细观赏！
+    const slowZone = PORTALS.some(p => Math.abs(p.s - targetS) < 0.22);
+    const step = (slowZone ? 0.0052 : 0.011) * tourDir;
+    targetS = Math.max(0.45, Math.min(9.95, targetS + step));
+    if(tourDir > 0 && targetS >= 9.94) { tourActive = false; document.getElementById('btnTour').classList.remove('active'); document.getElementById('btnTour').textContent='🚀 一键宇宙巡航 (地球→宇宙)'; }
+    if(tourDir < 0 && targetS <= 0.46) { tourActive = false; document.getElementById('btnRevTour').classList.remove('active'); }
   }
   timeSec += 0.016 * timeSpeed;
   clickableHits = [];
@@ -1171,15 +1183,38 @@ function renderFrame() {
 
 // ======================== HUD 与百科同步 ========================
 let lastActivePortal = -1;
+// 分段物理尺度精确校准锚点：[S 坐标, 画面等效真实跨度 log10(米)]
+const SCALE_ANCHORS = [
+  [0.00, 7.60],   // 4万 km (近地轨道特写)
+  [0.45, 8.90],   // 80万 km (地球与月球系统 · 38.4万km半径)
+  [1.45, 9.48],   // 300万 km (太阳直径 139万km 与日冕)
+  [2.75, 11.78],  // ~4 AU (内太阳系 水/金/地/火+小行星带)
+  [4.25, 13.13],  // ~90 AU (外太阳系 木/土/天/海王星+柯伊伯带)
+  [5.40, 16.38],  // ~2.5 光年 (日球层与奥尔特云)
+  [6.55, 18.45],  // ~300 光年 (ESA Gaia DR3 真实太阳邻域)
+  [7.75, 21.05],  // ~12万 光年 (银河系全景)
+  [8.65, 22.98],  // ~1,000万 光年 (本星系群 银河×仙女座)
+  [9.35, 24.69],  // ~5.2亿 光年 (拉尼亚凯亚超星系团)
+  [9.92, 26.94],  // ~930亿 光年 (可观测宇宙纤维网与CMB)
+  [10.0, 27.00]
+];
+function sToLogMeters(s) {
+  if(s <= SCALE_ANCHORS[0][0]) return SCALE_ANCHORS[0][1];
+  for(let i=0; i<SCALE_ANCHORS.length-1; i++) {
+    const [s0, l0] = SCALE_ANCHORS[i], [s1, l1] = SCALE_ANCHORS[i+1];
+    if(s <= s1) return l0 + ((s - s0)/(s1 - s0))*(l1 - l0);
+  }
+  return SCALE_ANCHORS[SCALE_ANCHORS.length-1][1];
+}
 function formatPhysicalSpan(s) {
-  const logM = 7.2 + s * 1.98; // 米的数量级: 10^7.2 m (~1.6万km) -> 10^27.0 m (~1000亿ly)
+  const logM = sToLogMeters(s);
   const meters = Math.pow(10, logM);
   const km = meters / 1e3;
   const AU = meters / 1.496e11;
   const ly = meters / 9.461e15;
   let spanText = '';
   if(km < 1e7) spanText = `约 ${Math.round(km/10000).toLocaleString()} 万公里`;
-  else if(AU < 2000) spanText = `约 ${AU < 10 ? AU.toFixed(2) : Math.round(AU).toLocaleString()} 天文单位 (AU)`;
+  else if(AU < 5000) spanText = `约 ${AU < 10 ? AU.toFixed(1) : Math.round(AU).toLocaleString()} 天文单位 (AU)`;
   else if(ly < 1e4) spanText = `约 ${ly < 10 ? ly.toFixed(1) : Math.round(ly).toLocaleString()} 光年`;
   else if(ly < 1e8) spanText = `约 ${(ly/1e4).toFixed(1)} 万光年`;
   else spanText = `约 ${(ly/1e8).toFixed(1)} 亿光年`;
@@ -1212,6 +1247,9 @@ function updateHUD() {
     const p = PORTALS[bestIdx];
     document.getElementById('hudRealm').textContent = p.name;
     document.getElementById('scaleGuide').textContent = p.guide;
+    const capEl = document.getElementById('tourCaption');
+    if(capEl) capEl.textContent = `🎬 ${p.name}（${p.sub}）：${p.guide}`;
+    if(tourActive) speakText(p.name + '。' + p.guide);
     document.querySelectorAll('.portal-btn').forEach((el, idx) => el.classList.toggle('active', idx === bestIdx));
     // 自动切到该尺度对应默认百科（除非用户刚点过具体行星且仍在太阳系范围内）
     if(!(S > 1.8 && S < 5.0 && ['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(selectedBody))) {
@@ -1301,9 +1339,26 @@ window.onpointermove = e => {
 };
 
 document.getElementById('btnTour').onclick = function() {
+  tourDir = 1;
   tourActive = !tourActive;
   this.classList.toggle('active', tourActive);
-  if(tourActive && S > 9.5) { S = 0.25; targetS = 0.25; }
+  document.getElementById('btnRevTour').classList.remove('active');
+  this.textContent = tourActive ? '⏸ 暂停宇宙巡航' : '🚀 一键宇宙巡航 (地球→宇宙)';
+  if(tourActive && S > 9.4) { S = 0.45; targetS = 0.45; }
+};
+document.getElementById('btnRevTour').onclick = function() {
+  tourDir = -1; tourActive = true;
+  this.classList.add('active');
+  document.getElementById('btnTour').classList.remove('active');
+  document.getElementById('btnTour').textContent = '🚀 一键宇宙巡航 (地球→宇宙)';
+  if(S < 0.8) { S = 9.9; targetS = 9.9; }
+};
+document.getElementById('btnVoice').onclick = function() {
+  voiceOn = !voiceOn;
+  this.classList.toggle('active', voiceOn);
+  this.textContent = voiceOn ? '🔊 语音旁白: 开' : '🎙️ 语音旁白: 关';
+  if(voiceOn) speakText(PORTALS[Math.max(0, lastActivePortal)].name + '。' + PORTALS[Math.max(0, lastActivePortal)].guide);
+  else if('speechSynthesis' in window) window.speechSynthesis.cancel();
 };
 document.getElementById('btnZoomIn').onclick = () => { tourActive=false; document.getElementById('btnTour').classList.remove('active'); targetS = Math.max(0, targetS - 0.55); };
 document.getElementById('btnZoomOut').onclick = () => { tourActive=false; document.getElementById('btnTour').classList.remove('active'); targetS = Math.min(10, targetS + 0.55); };

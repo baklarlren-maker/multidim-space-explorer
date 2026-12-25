@@ -16,8 +16,8 @@
   #cv:active { cursor:grabbing; }
   .hud-top { position:absolute; left:14px; top:12px; pointer-events:none; background:rgba(8,14,28,0.8); backdrop-filter:blur(8px); border:1px solid rgba(76,201,240,0.35); border-radius:10px; padding:8px 12px; font-size:12px; line-height:1.55; color:#d8ebff; }
   .hud-top b { color:#f5b74c; }
-  aside { background:#0d1629; border-left:1px solid #243860; padding:12px 14px; display:flex; flex-direction:column; gap:10px; overflow-y:auto; font-size:12px; }
-  .card { background:#13213d; border:1px solid #263d6a; border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:7px; }
+  aside { background:#0d1629; border-left:1px solid #243860; padding:10px 12px; display:flex; flex-direction:column; gap:8px; overflow-y:auto; font-size:11.8px; }
+  .card { background:#13213d; border:1px solid #263d6a; border-radius:9px; padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
   .card strong { color:#4cc9f0; font-size:12.5px; display:flex; justify-content:space-between; align-items:center; }
   .btn-row { display:flex; gap:5px; flex-wrap:wrap; }
   button { background:#1b2e54; color:#e6eefc; border:1px solid #304b7e; padding:5px 9px; border-radius:7px; cursor:pointer; font-size:11.5px; font-family:inherit; }
@@ -26,11 +26,11 @@
   button.gold.active { background:#f5b74c; color:#1a1002; border-color:#f5b74c; }
   label { display:flex; justify-content:space-between; color:#a8bce0; font-size:11.5px; }
   input[type=range] { width:100%; accent-color:#4cc9f0; cursor:pointer; }
-  #profCv { width:100%; height:108px; background:#091224; border:1px solid #233860; border-radius:7px; display:block; }
-  .mini-row { display:grid; grid-template-columns:110px 1fr; gap:10px; align-items:center; }
-  #globeCv { width:108px; height:108px; display:block; border-radius:50%; background:#060e1f; border:1px solid #2a4475; }
+  #profCv { width:100%; height:92px; background:#091224; border:1px solid #233860; border-radius:7px; display:block; }
+  .mini-row { display:grid; grid-template-columns:92px 1fr; gap:8px; align-items:center; }
+  #globeCv { width:90px; height:90px; display:block; border-radius:50%; background:#060e1f; border:1px solid #2a4475; }
   .stat { color:#f5b74c; font-weight:700; }
-  img.thumb { width:100%; border-radius:7px; border:1px solid #2c4470; }
+  img.thumb { width:100%; max-height:76px; object-fit:cover; border-radius:6px; border:1px solid #2c4470; }
 </style>
 </head>
 <body>
@@ -58,8 +58,9 @@
         <button id="mWire">等高线网格</button>
       </div>
       <div class="btn-row">
-        <button id="bGolden" class="gold">🌅 一键日照金山</button>
-        <button id="bPins" class="active">5大真实地标</button>
+        <button id="bTimelapse" class="gold active">🎬 日照金山延时大片</button>
+        <button id="bGolden" class="gold">🌅 定格日照金山</button>
+        <button id="bPins" class="active">5大地标</button>
         <button id="bAuto" class="active">环绕飞越</button>
         <button id="bReset">复位</button>
       </div>
@@ -109,7 +110,7 @@ let W=900, H=600, DPR=window.devicePixelRatio||1;
 function resize() { const r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 window.addEventListener('resize', resize);
 
-let yaw=0.58, pitch=0.58, zoom=1.08, exag=1.35, mode='sat', autoRot=true, showPins=true;
+let yaw=0.58, pitch=0.58, zoom=1.08, exag=1.35, mode='sat', autoRot=true, showPins=true, timelapse=true, tlPhase=0.2;
 let sunAzDeg=135, sunAltDeg=42, sliceRow=18;
 let drag=false, lx=0, ly=0, globeSpin=0;
 
@@ -255,7 +256,7 @@ function draw() {
       ctx.fillStyle = pin.col; ctx.beginPath(); ctx.arc(p[0], p[1], 3.8, 0, Math.PI*2); ctx.fill();
       ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center';
       ctx.fillStyle = '#071124';
-      const txt = `${pin.name} (${pin.elev}m)`;
+      const txt = pin.name.includes('珠穆朗玛') ? `${pin.name} (实测8848m·网格${pin.elev}m)` : `${pin.name} (${pin.elev}m)`;
       const tw = ctx.measureText(txt).width + 10;
       ctx.fillRect(p[0]-tw/2, p[1]-47, tw, 19);
       ctx.strokeStyle = pin.col; ctx.lineWidth = 1; ctx.strokeRect(p[0]-tw/2, p[1]-47, tw, 19);
@@ -266,6 +267,18 @@ function draw() {
 
 function loop() {
   if(autoRot) yaw += 0.0038;
+  if(timelapse) {
+    tlPhase = (tlPhase + 0.0022) % 1.0; // 日出东升(85°) -> 正午高悬(180°) -> 日落西斜日照金山(268°)
+    sunAzDeg = Math.round(82 + tlPhase * 190);
+    sunAltDeg = Math.round(9 + Math.sin(tlPhase * Math.PI) * 58);
+    sSunAz.value = sunAzDeg; vSunAz.textContent = sunAzDeg + '°';
+    sSunAlt.value = sunAltDeg; vSunAlt.textContent = sunAltDeg + '°';
+    const nextRow = Math.round(12 + (0.5 - 0.5*Math.cos(tlPhase * Math.PI * 4)) * 66);
+    if(nextRow !== sliceRow) { sliceRow = nextRow; sSlice.value = sliceRow; drawProfile(); }
+    hudSun.textContent = sunAltDeg <= 20
+      ? (tlPhase < 0.5 ? '🌅 延时演播：黎明破晓 · 晨光初染珠穆朗玛东壁！' : '🌇 延时演播：日照金山 · 夕阳金光点燃珠峰与洛子峰西壁！')
+      : `☀️ 延时演播：日光正午巡礼（太阳高度 ${sunAltDeg}° · 青色剖面线自动扫描山脊海拔）`;
+  }
   globeSpin += 0.015;
   draw();
   drawMiniGlobe();
@@ -281,17 +294,19 @@ const setMode = m => { mode=m; mSat.classList.toggle('active',m==='sat'); mHyp.c
 mSat.onclick=()=>setMode('sat'); mHyp.onclick=()=>setMode('hypso'); mWire.onclick=()=>setMode('wire');
 bPins.onclick=()=>{ showPins=!showPins; bPins.classList.toggle('active',showPins); };
 bAuto.onclick=()=>{ autoRot=!autoRot; bAuto.classList.toggle('active',autoRot); };
+bTimelapse.onclick=()=>{ timelapse=!timelapse; bTimelapse.classList.toggle('active',timelapse); bTimelapse.textContent=timelapse?'🎬 日照金山延时大片':'▶ 开启延时大片'; };
 bGolden.onclick=()=>{
+  timelapse=false; bTimelapse.classList.remove('active'); bTimelapse.textContent='▶ 开启延时大片';
   const isG = sunAltDeg <= 16;
   if(isG) { sunAltDeg=42; sunAzDeg=135; bGolden.classList.remove('active'); hudSun.textContent='☀ 实时光照：正午雪峰 · 拖动太阳高度角可重现【日照金山】！'; }
   else { sunAltDeg=12; sunAzDeg=252; bGolden.classList.add('active'); hudSun.textContent='🌅 实时光照：日照金山模式（低角度夕阳金光照亮珠峰与洛子峰西壁！）'; }
   sSunAlt.value=sunAltDeg; vSunAlt.textContent=sunAltDeg+'°'; sSunAz.value=sunAzDeg; vSunAz.textContent=sunAzDeg+'°';
 };
 bReset.onclick=()=>{ yaw=0.58; pitch=0.58; zoom=1.08; exag=1.35; sExag.value=1.35; vExag.textContent='1.35×'; };
-sSunAz.oninput=e=>{ sunAzDeg=parseInt(e.target.value); vSunAz.textContent=sunAzDeg+'°'; };
-sSunAlt.oninput=e=>{ sunAltDeg=parseInt(e.target.value); vSunAlt.textContent=sunAltDeg+'°'; bGolden.classList.toggle('active', sunAltDeg<=16); };
+sSunAz.oninput=e=>{ timelapse=false; bTimelapse.classList.remove('active'); sunAzDeg=parseInt(e.target.value); vSunAz.textContent=sunAzDeg+'°'; };
+sSunAlt.oninput=e=>{ timelapse=false; bTimelapse.classList.remove('active'); sunAltDeg=parseInt(e.target.value); vSunAlt.textContent=sunAltDeg+'°'; bGolden.classList.toggle('active', sunAltDeg<=16); };
 sExag.oninput=e=>{ exag=parseFloat(e.target.value); vExag.textContent=exag.toFixed(2)+'×'; };
-sSlice.oninput=e=>{ sliceRow=parseInt(e.target.value); drawProfile(); };
+sSlice.oninput=e=>{ timelapse=false; bTimelapse.classList.remove('active'); sliceRow=parseInt(e.target.value); drawProfile(); };
 
 resize(); drawProfile(); loop();
 </script>

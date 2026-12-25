@@ -16,16 +16,16 @@
     display:flex; flex-direction:column; user-select:none;
   }
   header {
-    padding:10px 18px; background:rgba(11,18,36,0.96); border-bottom:1px solid var(--border);
-    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    padding:8px 14px; background:rgba(11,18,36,0.96); border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:nowrap; gap:8px; flex-shrink:0;
   }
-  header h1 { font-size:16px; }
+  header h1 { font-size:14.5px; white-space:nowrap; }
   header h1 span { color:var(--cyan); }
-  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  .tabs { display:flex; gap:5px; flex-wrap:nowrap; }
   button {
     background:#172648; color:var(--text); border:1px solid #2d477a;
-    padding:6px 11px; border-radius:8px; cursor:pointer; font-size:12px; font-family:inherit;
-    transition:all 0.15s ease;
+    padding:5px 9px; border-radius:7px; cursor:pointer; font-size:11.5px; font-family:inherit;
+    transition:all 0.15s ease; white-space:nowrap;
   }
   button:hover { border-color:var(--cyan); background:#1d325e; }
   button.active { background:var(--cyan); color:#051021; border-color:var(--cyan); font-weight:700; }
@@ -75,11 +75,12 @@
 </head>
 <body>
 <header>
-  <h1>MVP #1 · <span>4D 立体剧场</span>（四维正多胞体 / 达利十字 8 胞展开 / 实时 3D 切片器）</h1>
+  <h1>MVP #1 · <span>4D 立体剧场</span>（多胞体 / 达利十字 / 实时 3D 切片）</h1>
   <div class="tabs">
-    <button id="tabPoly" class="active">🧊 模式A：4D多胞体六平面旋转</button>
-    <button id="tabUnfold" class="gold">✝️ 模式B：8胞达利十字展开折叠</button>
-    <button id="tabSlice">🔪 模式C：穿过3D世界的实时切片</button>
+    <button id="btnAutoShow" class="gold active">🎬 三幕自动连播</button>
+    <button id="tabPoly" class="active">🧊 模式A: 多胞体旋转</button>
+    <button id="tabUnfold" class="gold">✝️ 模式B: 达利十字</button>
+    <button id="tabSlice">🔪 模式C: 3D切片器</button>
   </div>
 </header>
 
@@ -114,9 +115,9 @@
 
     <div class="card" id="rotCard">
       <h3><span>四维独有旋转平面 (w轴参与!)</span><button id="btnResetRot" style="padding:2px 7px;font-size:11px;">归零</button></h3>
-      <div class="slider-row"><label><span>XW 旋转 (内外翻转!)</span><span id="vXW">0°</span></label><input type="range" id="sXW" min="0" max="6.283" step="0.01" value="0.55" /></div>
-      <div class="slider-row"><label><span>YW 旋转 (上下内外翻)</span><span id="vYW">0°</span></label><input type="range" id="sYW" min="0" max="6.283" step="0.01" value="0.35" /></div>
-      <div class="slider-row"><label><span>ZW 旋转 (前后内外翻)</span><span id="vZW">0°</span></label><input type="range" id="sZW" min="0" max="6.283" step="0.01" value="0.20" /></div>
+      <div class="slider-row"><label><span>XW 旋转 (内外翻转!)</span><span id="vXW">32°</span></label><input type="range" id="sXW" min="0" max="6.283" step="0.01" value="0.55" /></div>
+      <div class="slider-row"><label><span>YW 旋转 (上下内外翻)</span><span id="vYW">20°</span></label><input type="range" id="sYW" min="0" max="6.283" step="0.01" value="0.35" /></div>
+      <div class="slider-row"><label><span>ZW 旋转 (前后内外翻)</span><span id="vZW">11°</span></label><input type="range" id="sZW" min="0" max="6.283" step="0.01" value="0.20" /></div>
       <div class="slider-row"><label><span>4D 透视相机距 (w_cam)</span><span id="vWcam">2.8</span></label><input type="range" id="sWcam" min="1.9" max="5.0" step="0.05" value="2.8" /></div>
     </div>
 
@@ -222,6 +223,7 @@ const CELL_NAMES = ['全部8胞','胞1(左x-)','胞2(右x+)','胞3(下y-)','胞4
 
 // ======================== 状态管理 ========================
 let mode = 'poly'; // poly | unfold | slice
+let autoShow = true, showTimer = 0; // 默认开启三幕科普连播（每幕约 9 秒自动切换，点击任意标签随时接管！）
 let curPolyKey = 'p8';
 let showFaces = true, autoRot = true, highlightCell = -1;
 let yaw = 0.62, pitch = 0.44, zoom = 0.85;
@@ -252,7 +254,7 @@ function proj3to2(p3, scalePx, wVal=0) {
   const x1 = x*cy - z*sy, z1 = x*sy + z*cy;
   const y2 = y*cp - z1*sp, z2 = y*sp + z1*cp;
   const f3 = 5.4 / Math.max(0.6, 5.4 - z2);
-  return { x: W*0.5 + x1*scalePx*f3, y: H*0.51 - y2*scalePx*f3, z: z2, w: wVal, f: f3 };
+  return { x: W*0.5 + x1*scalePx*f3, y: H*0.47 - y2*scalePx*f3, z: z2, w: wVal, f: f3 };
 }
 
 // 辅助绘制带半透明面的 3D 立方体（用于达利十字展开）
@@ -458,6 +460,12 @@ function drawPolyMode() {
 // ======================== 主循环与动态 UI ========================
 function loop() {
   ctx.clearRect(0, 0, W, H);
+  if(autoShow) {
+    showTimer += 0.016;
+    const targetM = showTimer < 9.5 ? 'poly' : (showTimer < 19.0 ? 'unfold' : 'slice');
+    if(showTimer >= 28.5) showTimer = 0;
+    if(targetM !== mode) { mode = targetM; updateModeUI(); }
+  }
   if(mode === 'poly') {
     if(autoRot) {
       angXW = (angXW + 0.011) % (Math.PI*2);
@@ -549,9 +557,10 @@ CELL_NAMES.forEach((nm, idx) => {
 });
 
 // 绑定事件
-tabPoly.onclick = () => { mode='poly'; updateModeUI(); };
-tabUnfold.onclick = () => { mode='unfold'; updateModeUI(); };
-tabSlice.onclick = () => { mode='slice'; updateModeUI(); };
+btnAutoShow.onclick = () => { autoShow=!autoShow; btnAutoShow.classList.toggle('active', autoShow); btnAutoShow.textContent = autoShow ? '🎬 三幕全自动连播' : '▶ 开启三幕连播'; };
+tabPoly.onclick = () => { autoShow=false; btnAutoShow.classList.remove('active'); btnAutoShow.textContent='▶ 开启三幕连播'; mode='poly'; updateModeUI(); };
+tabUnfold.onclick = () => { autoShow=false; btnAutoShow.classList.remove('active'); btnAutoShow.textContent='▶ 开启三幕连播'; mode='unfold'; updateModeUI(); };
+tabSlice.onclick = () => { autoShow=false; btnAutoShow.classList.remove('active'); btnAutoShow.textContent='▶ 开启三幕连播'; mode='slice'; updateModeUI(); };
 ['p8','p5','p16','p24'].forEach(k => document.getElementById(k).onclick = () => selectPoly(k));
 
 btnFaces.onclick = () => { showFaces=!showFaces; btnFaces.classList.toggle('active', showFaces); };
