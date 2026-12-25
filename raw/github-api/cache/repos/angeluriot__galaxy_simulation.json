@@ -1,0 +1,32 @@
+{
+  "_ok": true,
+  "_requested_name": "angeluriot/Galaxy_simulation",
+  "_fetched_at_utc": "2026-12-25T06:00:31.602622+00:00",
+  "_api_url": "https://api.github.com/repos/angeluriot/Galaxy_simulation",
+  "full_name": "angeluriot/Galaxy_simulation",
+  "html_url": "https://github.com/angeluriot/Galaxy_simulation",
+  "description": "An n-body type simulation using GPU acceleration to simulate galaxies, galaxy collisions and expanding universes.",
+  "homepage": "",
+  "stargazers_count": 210,
+  "forks_count": 19,
+  "subscribers_count": 9,
+  "open_issues_count": 4,
+  "pushed_at": "2024-05-16T12:11:10Z",
+  "created_at": "2020-01-13T03:25:46Z",
+  "updated_at": "2026-12-23T13:43:31Z",
+  "language": "C++",
+  "topics": [
+    "cpp",
+    "dimension3d",
+    "galaxy",
+    "gpu",
+    "opencl",
+    "simulation"
+  ],
+  "license": "MIT",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "default_branch": "master",
+  "size_kb": 88782
+}

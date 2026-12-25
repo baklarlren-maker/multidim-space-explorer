@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>MVP #1 升级版 · 4D 立体剧场（多胞体 / 8胞达利十字展开 / 3D切片器）</title>
+<style>
+  :root {
+    --bg:#060a16; --panel:#0d152a; --card:#13203d; --border:#243a66;
+    --text:#eaf1ff; --muted:#91a7cf; --cyan:#4cc9f0; --gold:#f5b74c; --violet:#b084ff; --green:#38d39f; --coral:#ff6b7a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); height:100vh; overflow:hidden;
+    display:flex; flex-direction:column; user-select:none;
+  }
+  header {
+    padding:10px 18px; background:rgba(11,18,36,0.96); border-bottom:1px solid var(--border);
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  header h1 { font-size:16px; }
+  header h1 span { color:var(--cyan); }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; }
+  button {
+    background:#172648; color:var(--text); border:1px solid #2d477a;
+    padding:6px 11px; border-radius:8px; cursor:pointer; font-size:12px; font-family:inherit;
+    transition:all 0.15s ease;
+  }
+  button:hover { border-color:var(--cyan); background:#1d325e; }
+  button.active { background:var(--cyan); color:#051021; border-color:var(--cyan); font-weight:700; }
+  button.gold.active { background:var(--gold); color:#1a1002; border-color:var(--gold); }
+
+  main { flex:1; display:grid; grid-template-columns:1fr 340px; min-height:0; overflow:hidden; }
+  .stage { position:relative; display:block; min-width:0; min-height:0; height:100%; overflow:hidden; background:radial-gradient(circle at 50% 45%, #111d3a 0%, #050914 75%); }
+  canvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  .aha-banner {
+    position:absolute; left:16px; right:16px; top:14px; pointer-events:none;
+    background:rgba(9,16,32,0.82); backdrop-filter:blur(8px);
+    border:1px solid rgba(76,201,240,0.35); border-radius:10px; padding:10px 14px;
+    font-size:12.5px; line-height:1.58; color:#dff6ff;
+  }
+  .aha-banner b { color:var(--gold); }
+  .hud-bottom {
+    position:absolute; left:16px; right:16px; bottom:14px;
+    background:rgba(9,16,32,0.88); backdrop-filter:blur(8px);
+    border:1px solid #263f70; border-radius:11px; padding:10px 14px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:12px;
+  }
+
+  aside {
+    background:var(--panel); border-left:1px solid var(--border);
+    padding:12px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;
+  }
+  .card {
+    background:var(--card); border:1px solid #253d6b; border-radius:10px; padding:11px 12px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .card h3 { font-size:13px; color:var(--cyan); display:flex; justify-content:space-between; }
+  .card p { font-size:12px; line-height:1.62; color:#cddaf3; }
+  .slider-row { display:flex; flex-direction:column; gap:3px; }
+  .slider-row label { display:flex; justify-content:space-between; font-size:11.5px; color:#b3c7ea; }
+  input[type=range] { width:100%; accent-color:var(--cyan); cursor:pointer; }
+  .btn-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .cell-pills { display:flex; flex-wrap:wrap; gap:5px; }
+  .cell-pill { padding:3px 7px; border-radius:6px; font-size:11px; cursor:pointer; border:1px solid #304b7e; background:#142342; color:#d7e5ff; }
+  .cell-pill.active { background:var(--gold); color:#1a1002; border-color:var(--gold); font-weight:700; }
+  .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; text-align:center; }
+  .stat-box { background:#0b1428; border:1px solid #1f335c; border-radius:7px; padding:5px 4px; }
+  .stat-box .n { font-size:14px; font-weight:700; color:var(--gold); }
+  .stat-box .l { font-size:10px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>MVP #1 · <span>4D 立体剧场</span>（四维正多胞体 / 达利十字 8 胞展开 / 实时 3D 切片器）</h1>
+  <div class="tabs">
+    <button id="tabPoly" class="active">🧊 模式A：4D多胞体六平面旋转</button>
+    <button id="tabUnfold" class="gold">✝️ 模式B：8胞达利十字展开折叠</button>
+    <button id="tabSlice">🔪 模式C：穿过3D世界的实时切片</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <canvas id="cv"></canvas>
+    <div class="aha-banner" id="ahaBanner"></div>
+    <div class="hud-bottom" id="hudBottom"></div>
+  </section>
+
+  <aside>
+    <div class="card" id="polySelectCard">
+      <h3><span>选择 4D 正多胞体</span><span id="polyTag" style="color:var(--gold);">8-胞体</span></h3>
+      <div class="btn-grid">
+        <button id="p8" class="active">8-胞体 (超立方体)</button>
+        <button id="p5">5-胞体 (超四面体)</button>
+        <button id="p16">16-胞体 (超八面体)</button>
+        <button id="p24">24-胞体 (4D独有!)</button>
+      </div>
+      <div class="stat-row" id="polyStats"></div>
+      <p id="polyDesc"></p>
+    </div>
+
+    <div class="card" id="cellCard">
+      <h3><span>透视与 8 个三维立方胞高亮</span></h3>
+      <div class="btn-grid">
+        <button id="btnFaces" class="active">半透明立体面</button>
+        <button id="btnAuto" class="active">自动 4D 翻滚</button>
+      </div>
+      <div class="cell-pills" id="cellPills"></div>
+    </div>
+
+    <div class="card" id="rotCard">
+      <h3><span>四维独有旋转平面 (w轴参与!)</span><button id="btnResetRot" style="padding:2px 7px;font-size:11px;">归零</button></h3>
+      <div class="slider-row"><label><span>XW 旋转 (内外翻转!)</span><span id="vXW">0°</span></label><input type="range" id="sXW" min="0" max="6.283" step="0.01" value="0.55" /></div>
+      <div class="slider-row"><label><span>YW 旋转 (上下内外翻)</span><span id="vYW">0°</span></label><input type="range" id="sYW" min="0" max="6.283" step="0.01" value="0.35" /></div>
+      <div class="slider-row"><label><span>ZW 旋转 (前后内外翻)</span><span id="vZW">0°</span></label><input type="range" id="sZW" min="0" max="6.283" step="0.01" value="0.20" /></div>
+      <div class="slider-row"><label><span>4D 透视相机距 (w_cam)</span><span id="vWcam">2.8</span></label><input type="range" id="sWcam" min="1.9" max="5.0" step="0.05" value="2.8" /></div>
+    </div>
+
+    <div class="card">
+      <h3><span>🧠 30秒看懂四维的黄金口诀</span></h3>
+      <p><b>降维类比法：</b><br>
+      • 3D 立方体由 <b>6 个 2D 正方形</b>围成，剪开可摊平在 2D 纸上成“十字架”。<br>
+      • 4D 超立方体由 <b>8 个 3D 立方体</b>围成，剪开可摊平在 3D 空间里成“<b>达利立体十字</b>”！<br>
+      • 转动 XW 滑块看到的“里外互翻”，并不是图形变形了，就像你在旋转一个透明立方体时，后面的小正方形转到了前面变大一样！</p>
+    </div>
+  </aside>
+</main>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W=900, H=600, DPR=window.devicePixelRatio||1;
+function resize() {
+  const stage = cv.parentElement;
+  W = Math.max(300, stage.clientWidth); H = Math.max(300, stage.clientHeight);
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+
+// ======================== 构建 4 种 4D 正多胞体几何 ========================
+function makeTesseract() {
+  const V = [];
+  for(let i=0;i<16;i++) V.push([(i&1)?1:-1, (i&2)?1:-1, (i&4)?1:-1, (i&8)?1:-1]);
+  const E = [];
+  for(let i=0;i<16;i++) for(let j=i+1;j<16;j++) {
+    const x=i^j; if(x && !(x&(x-1))) E.push([i,j]);
+  }
+  // 24 个正方形面，并标注属于哪两个 3D 立方胞 (0..7)
+  // 8 个胞：x=-1(0), x=+1(1), y=-1(2), y=+1(3), z=-1(4), z=+1(5), w=-1(6), w=+1(7)
+  const F = [];
+  const axes = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+  for(const [a,b] of axes) {
+    const rem = [0,1,2,3].filter(k => k!==a && k!==b);
+    for(const s1 of [-1,1]) for(const s2 of [-1,1]) {
+      const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v]) => {
+        const pt = [0,0,0,0]; pt[a]=u; pt[b]=v; pt[rem[0]]=s1; pt[rem[1]]=s2;
+        return V.findIndex(p => p[0]===pt[0]&&p[1]===pt[1]&&p[2]===pt[2]&&p[3]===pt[3]);
+      });
+      const c1 = rem[0]*2 + (s1>0?1:0);
+      const c2 = rem[1]*2 + (s2>0?1:0);
+      F.push({ idx:corners, cells:[c1,c2] });
+    }
+  }
+  return { name:'8-胞体 (超立方体)', stats:[16,32,24,8],
+    desc:'最著名的 4D 几何体：由 8 个全等 3D 立方体沿 24 个正方形面严丝合缝粘合而成。每个顶点有 4 条互相垂直的棱！',
+    V, E, F };
+}
+
+function make5Cell() {
+  const s = 1/Math.sqrt(5);
+  const V = [
+    [1,1,1,-s], [1,-1,-1,-s], [-1,1,-1,-s], [-1,-1,1,-s], [0,0,0,4*s]
+  ].map(p => p.map(v => v*0.92));
+  const E = [], F = [];
+  for(let i=0;i<5;i++) for(let j=i+1;j<5;j++) E.push([i,j]);
+  for(let i=0;i<5;i++) for(let j=i+1;j<5;j++) for(let k=j+1;k<5;k++) F.push({ idx:[i,j,k], cells:[0] });
+  return { name:'5-胞体 (超四面体)', stats:[5,10,10,5],
+    desc:'4D 空间最简单的单纯形（类似 2D 三角形、3D 四面体）。任意两个顶点之间都有棱相连，由 5 个正四面体围成！',
+    V, E, F };
+}
+
+function make16Cell() {
+  const V = [[1,0,0,0],[-1,0,0,0],[0,1,0,0],[0,-1,0,0],[0,0,1,0],[0,0,-1,0],[0,0,0,1],[0,0,0,-1]].map(p=>p.map(v=>v*1.45));
+  const E = [], F = [];
+  for(let i=0;i<8;i++) for(let j=i+1;j<8;j++) if(Math.floor(i/2)!==Math.floor(j/2)) E.push([i,j]);
+  for(let i=0;i<8;i++) for(let j=i+1;j<8;j++) for(let k=j+1;k<8;k++) {
+    const a=Math.floor(i/2), b=Math.floor(j/2), c=Math.floor(k/2);
+    if(a!==b && b!==c && a!==c) F.push({ idx:[i,j,k], cells:[0] });
+  }
+  return { name:'16-胞体 (超八面体)', stats:[8,24,32,16],
+    desc:'超立方体的对偶几何体！8 个顶点分别落在 4 条互相垂直坐标轴的正负两端，由 16 个正四面体优雅围合。',
+    V, E, F };
+}
+
+function make24Cell() {
+  const V = [];
+  for(let a=0;a<4;a++) for(let b=a+1;b<4;b++)
+    for(const sa of [-1,1]) for(const sb of [-1,1]) {
+      const p=[0,0,0,0]; p[a]=sa*1.05; p[b]=sb*1.05; V.push(p);
+    }
+  const E = [];
+  for(let i=0;i<V.length;i++) for(let j=i+1;j<V.length;j++) {
+    const d2 = V[i].reduce((acc,v,k)=>acc+(v-V[j][k])**2, 0);
+    if(Math.abs(d2 - 2*1.05*1.05) < 0.05) E.push([i,j]);
+  }
+  return { name:'24-胞体 (4D独有!)', stats:[24,96,96,24],
+    desc:'宇宙中【仅在 4 维空间才存在】的奇迹正多胞体！3D、5D、6D 都没有它的对应物。由 24 个正八面体自对偶拼接而成，是高度对称的数学瑰宝。',
+    V, E, F:[] };
+}
+
+const POLYS = { p8: makeTesseract(), p5: make5Cell(), p16: make16Cell(), p24: make24Cell() };
+const CELL_COLORS = [
+  'rgba(76,201,240,0.22)', 'rgba(56,211,159,0.22)', 'rgba(245,183,76,0.22)', 'rgba(255,107,122,0.22)',
+  'rgba(176,132,255,0.22)', 'rgba(99,155,255,0.22)', 'rgba(255,169,77,0.26)', 'rgba(72,219,251,0.26)'
+];
+const CELL_NAMES = ['全部8胞','胞1(左x-)','胞2(右x+)','胞3(下y-)','胞4(上y+)','胞5(后z-)','胞6(前z+)','胞7(内w-)','胞8(外w+)'];
+
+// ======================== 状态管理 ========================
+let mode = 'poly'; // poly | unfold | slice
+let curPolyKey = 'p8';
+let showFaces = true, autoRot = true, highlightCell = -1;
+let yaw = 0.62, pitch = 0.44, zoom = 0.85;
+let angXW = 0.55, angYW = 0.35, angZW = 0.20, wCam = 2.8;
+let unfoldT = 0.0, unfoldDir = 1, unfoldPlay = true; // 0 = 展开达利十字, 1 = 折成4D超立方体
+let sliceW = 0.0, slicePlay = true, sliceDir = 1;
+let drag = false, lx = 0, ly = 0;
+
+function rot4(p, xw, yw, zw) {
+  let [x,y,z,w] = p;
+  let c,s;
+  c=Math.cos(xw); s=Math.sin(xw); [x,w] = [x*c - w*s, x*s + w*c];
+  c=Math.cos(yw); s=Math.sin(yw); [y,w] = [y*c - w*s, y*s + w*c];
+  c=Math.cos(zw); s=Math.sin(zw); [z,w] = [z*c - w*s, z*s + w*c];
+  return [x,y,z,w];
+}
+
+function proj4to2(p4, scalePx) {
+  const [x,y,z,w] = p4;
+  const f4 = wCam / Math.max(0.55, wCam - w);
+  const x3 = x*f4, y3 = y*f4, z3 = z*f4;
+  return proj3to2([x3,y3,z3], scalePx, w);
+}
+
+function proj3to2(p3, scalePx, wVal=0) {
+  const [x,y,z] = p3;
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const x1 = x*cy - z*sy, z1 = x*sy + z*cy;
+  const y2 = y*cp - z1*sp, z2 = y*sp + z1*cp;
+  const f3 = 5.4 / Math.max(0.6, 5.4 - z2);
+  return { x: W*0.5 + x1*scalePx*f3, y: H*0.51 - y2*scalePx*f3, z: z2, w: wVal, f: f3 };
+}
+
+// 辅助绘制带半透明面的 3D 立方体（用于达利十字展开）
+const CUBE_V = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const CUBE_F = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+const CUBE_E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+// 达利十字 8 个立方体的 4D 铰链折叠函数：fold ∈ [0(3D展开十字), 1(折入第4维闭合)]
+function drawDaliUnfold() {
+  const sc = Math.min(W,H) * 0.125 * zoom;
+  const theta = unfoldT * (Math.PI / 2); // 0 -> 90° 沿第 4 维折起！
+  const cubes = [
+    { name:'中心胞', axis:'center', col:'rgba(76,201,240,0.34)', stroke:'#4cc9f0' },
+    { name:'+X 右臂', axis:'+x', col:'rgba(56,211,159,0.30)', stroke:'#38d39f' },
+    { name:'-X 左臂', axis:'-x', col:'rgba(56,211,159,0.30)', stroke:'#38d39f' },
+    { name:'+Y 顶臂', axis:'+y', col:'rgba(245,183,76,0.30)', stroke:'#f5b74c' },
+    { name:'-Y 下臂', axis:'-y', col:'rgba(245,183,76,0.30)', stroke:'#f5b74c' },
+    { name:'+Z 前臂', axis:'+z', col:'rgba(176,132,255,0.30)', stroke:'#b084ff' },
+    { name:'-Z 后臂', axis:'-z', col:'rgba(176,132,255,0.30)', stroke:'#b084ff' },
+    { name:'第8胞 (十字长脚)', axis:'-y2', col:'rgba(255,107,122,0.36)', stroke:'#ff6b7a' }
+  ];
+
+  // 把局部坐标 (u,v,t ∈ [-1,1]) 映射到 4D，再经铰链折起！
+  function mapCubePt(axis, u, v, t) {
+    let x=u, y=v, z=t, w=-1;
+    const c=Math.cos(theta), s=Math.sin(theta);
+    if(axis === '+x') { const dx=u+1; x = 1 + dx*c; w = -1 + dx*s; }
+    else if(axis === '-x') { const dx=u-1; x = -1 + dx*c; w = -1 - dx*s; }
+    else if(axis === '+y') { const dy=v+1; y = 1 + dy*c; w = -1 + dy*s; }
+    else if(axis === '-y') { const dy=v-1; y = -1 + dy*c; w = -1 - dy*s; }
+    else if(axis === '+z') { const dz=t+1; z = 1 + dz*c; w = -1 + dz*s; }
+    else if(axis === '-z') { const dz=t-1; z = -1 + dz*c; w = -1 - dz*s; }
+    else if(axis === '-y2') {
+      // 先在 -y 底部铰链折一次 theta（连着 -y 胞），再整体绕 -y 顶铰链折一次 theta！
+      const dy2 = v - 1; // [-2, 0]
+      // 先相对于 (-y 胞底部 y=-3, w=-1) 折起
+      let ly = -1 + dy2*c, lw = -dy2*s; // 局部位于 -y 胞系内，且底部在 ly=-1
+      // 再把 (-y 胞系) 绕 y=-1 折起 theta
+      const relY = ly - 1; // 相对 y=-1 的偏移
+      y = -1 + relY*c - lw*s;
+      w = -1 - relY*s + lw*c;
+    }
+    // 稍微应用轻微 4D 视角，让 w>0 的外胞在折叠时立体可见
+    const p4 = rot4([x*0.62, y*0.62, z*0.62, w*0.62], 0.28*unfoldT, 0.22*unfoldT, 0);
+    return proj4to2(p4, sc * 1.65);
+  }
+
+  const allFaces = [];
+  for(const cb of cubes) {
+    const pts = CUBE_V.map(([u,v,t]) => mapCubePt(cb.axis, u, v, t));
+    for(const f of CUBE_F) {
+      const avgZ = (pts[f[0]].z + pts[f[1]].z + pts[f[2]].z + pts[f[3]].z) * 0.25;
+      allFaces.push({ pts: f.map(i=>pts[i]), z: avgZ, col: cb.col, stroke: cb.stroke });
+    }
+  }
+  allFaces.sort((a,b) => a.z - b.z);
+  for(const f of allFaces) {
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0].x, f.pts[0].y);
+    for(let i=1;i<4;i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+    ctx.closePath();
+    if(showFaces) { ctx.fillStyle = f.col; ctx.fill(); }
+    ctx.strokeStyle = f.stroke; ctx.lineWidth = 1.25; ctx.stroke();
+  }
+}
+
+// ======================== 模式 C：实时 3D 切片器（超平面 w = sliceW 截 4D 多胞体！） ========================
+function drawSliceMode() {
+  const poly = POLYS[curPolyKey];
+  const sc = Math.min(W,H) * 0.26 * zoom;
+  // 先对 4D 多胞体施加当前旋转（默认带一点旋转才能看到截出正八面体/三角柱等奇观）
+  const rV = poly.V.map(v => rot4(v, angXW, angYW, angZW));
+
+  // 背景淡显半透明 4D 母体幽灵线框，便于理解“切刀切在哪里”
+  const pGhost = rV.map(v => proj4to2(v, sc));
+  ctx.strokeStyle = 'rgba(76,201,240,0.14)'; ctx.lineWidth = 1;
+  for(const [i,j] of poly.E) {
+    ctx.beginPath(); ctx.moveTo(pGhost[i].x, pGhost[i].y); ctx.lineTo(pGhost[j].x, pGhost[j].y); ctx.stroke();
+  }
+
+  // 计算所有边与超平面 w = sliceW 的交点（即落入我们 3D 空间的真实切片顶点！）
+  const cutPts = [];
+  const edgeMap = new Map();
+  poly.E.forEach(([i,j], eIdx) => {
+    const wi = rV[i][3], wj = rV[j][3];
+    if((wi - sliceW)*(wj - sliceW) <= 0 && Math.abs(wi - wj) > 1e-6) {
+      const t = (sliceW - wi) / (wj - wi);
+      const pt = [
+        rV[i][0] + t*(rV[j][0]-rV[i][0]),
+        rV[i][1] + t*(rV[j][1]-rV[i][1]),
+        rV[i][2] + t*(rV[j][2]-rV[i][2])
+      ];
+      edgeMap.set(eIdx, cutPts.length);
+      cutPts.push(pt);
+    }
+  });
+
+  // 找出每个面与超平面的交线段，围出清晰的 3D 截面骨架！
+  const projCuts = cutPts.map(p3 => proj3to2(p3, sc*1.25, sliceW));
+  const segs = [];
+  if(poly.F.length > 0) {
+    for(const f of poly.F) {
+      const fPts = [];
+      const n = f.idx.length;
+      for(let k=0;k<n;k++) {
+        const a=f.idx[k], b=f.idx[(k+1)%n];
+        const wa=rV[a][3], wb=rV[b][3];
+        if((wa - sliceW)*(wb - sliceW) <= 0 && Math.abs(wa - wb) > 1e-6) {
+          const t = (sliceW - wa)/(wb - wa);
+          fPts.push([
+            rV[a][0]+t*(rV[b][0]-rV[a][0]),
+            rV[a][1]+t*(rV[b][1]-rV[a][1]),
+            rV[a][2]+t*(rV[b][2]-rV[a][2])
+          ]);
+        }
+      }
+      if(fPts.length >= 2) {
+        const pA = proj3to2(fPts[0], sc*1.25, sliceW);
+        const pB = proj3to2(fPts[1], sc*1.25, sliceW);
+        segs.push([pA, pB]);
+      }
+    }
+  } else {
+    // 24-胞体：连接距离较近的截点构成 3D 截面网格
+    for(let i=0;i<cutPts.length;i++) for(let j=i+1;j<cutPts.length;j++) {
+      const d = Math.hypot(cutPts[i][0]-cutPts[j][0], cutPts[i][1]-cutPts[j][1], cutPts[i][2]-cutPts[j][2]);
+      if(d < 1.25) segs.push([projCuts[i], projCuts[j]]);
+    }
+  }
+
+  // 绘制金色 3D 截面发光边与顶点
+  ctx.save();
+  ctx.strokeStyle = '#f5b74c'; ctx.lineWidth = 2.6;
+  ctx.shadowColor = 'rgba(245,183,76,0.75)'; ctx.shadowBlur = 10;
+  for(const [a,b] of segs) {
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  ctx.restore();
+
+  for(const p of projCuts) {
+    ctx.fillStyle = '#fff5cc';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI*2); ctx.fill();
+  }
+
+  // 右下角显示切片顶点统计
+  ctx.fillStyle = cutPts.length > 0 ? '#38d39f' : '#ff6b7a';
+  ctx.font = 'bold 13px "Microsoft YaHei"'; ctx.textAlign = 'center';
+  ctx.fillText(
+    cutPts.length > 0
+      ? `🔪 当前超平面 w = ${sliceW.toFixed(2)} 正穿过 4D 物体：你在 3D 空间看到 ${cutPts.length} 个截点与 ${segs.length} 条实体棱！`
+      : `💨 当前超平面 w = ${sliceW.toFixed(2)} 已离开 4D 物体：它在我们的 3D 世界中“凭空消失”了！`,
+    W*0.5, H - 82
+  );
+}
+
+// ======================== 模式 A：4D 多胞体立体渲染 ========================
+function drawPolyMode() {
+  const poly = POLYS[curPolyKey];
+  const sc = Math.min(W,H) * 0.25 * zoom;
+  const rV = poly.V.map(v => rot4(v, angXW, angYW, angZW));
+  const P = rV.map(v => proj4to2(v, sc));
+
+  // 半透明立体面片（按深度排序）
+  if(showFaces && poly.F.length > 0) {
+    const faceList = poly.F.map((f, idx) => {
+      const pts = f.idx.map(i => P[i]);
+      const avgZ = pts.reduce((a,p)=>a+p.z,0)/pts.length;
+      const inHl = highlightCell < 0 || f.cells.includes(highlightCell);
+      return { pts, avgZ, col: CELL_COLORS[f.cells[0] % CELL_COLORS.length], inHl };
+    }).sort((a,b) => a.avgZ - b.avgZ);
+
+    for(const f of faceList) {
+      if(!f.inHl) continue;
+      ctx.beginPath();
+      ctx.moveTo(f.pts[0].x, f.pts[0].y);
+      for(let i=1;i<f.pts.length;i++) ctx.lineTo(f.pts[i].x, f.pts[i].y);
+      ctx.closePath();
+      ctx.fillStyle = highlightCell >= 0 ? f.col.replace('0.22','0.46').replace('0.26','0.48') : f.col;
+      ctx.fill();
+    }
+  }
+
+  // 4D 棱（按 w 深度着青金渐变，直观分辨“近第4维”还是“远第4维”！）
+  for(const [i,j] of poly.E) {
+    const a = P[i], b = P[j];
+    const wAvg = (a.w + b.w) * 0.5; // [-1.5, +1.5]
+    const u = Math.max(0, Math.min(1, (wAvg + 1.2)/2.4));
+    // 远的 w 呈冷紫蓝，近的 w 呈亮青金
+    const r = Math.round(76 + u*169), g = Math.round(140 + u*75), bl = Math.round(240 - u*140);
+    ctx.strokeStyle = `rgba(${r},${g},${bl},${(0.38 + u*0.62).toFixed(2)})`;
+    ctx.lineWidth = 1.1 + u*1.7;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+
+  // 顶点光球
+  for(const p of P) {
+    const u = Math.max(0, Math.min(1, (p.w + 1.2)/2.4));
+    ctx.fillStyle = u > 0.55 ? '#f5b74c' : '#4cc9f0';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.4 + u*2.8, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+// ======================== 主循环与动态 UI ========================
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+  if(mode === 'poly') {
+    if(autoRot) {
+      angXW = (angXW + 0.011) % (Math.PI*2);
+      angYW = (angYW + 0.007) % (Math.PI*2);
+      sXW.value = angXW.toFixed(2); vXW.textContent = Math.round(angXW*180/Math.PI)+'°';
+      sYW.value = angYW.toFixed(2); vYW.textContent = Math.round(angYW*180/Math.PI)+'°';
+    }
+    drawPolyMode();
+  } else if(mode === 'unfold') {
+    if(unfoldPlay) {
+      unfoldT += 0.0055 * unfoldDir;
+      if(unfoldT >= 1.0) { unfoldT = 1.0; unfoldDir = -1; }
+      if(unfoldT <= 0.0) { unfoldT = 0.0; unfoldDir = 1; }
+      const sl = document.getElementById('sUnfold'); if(sl) sl.value = unfoldT.toFixed(3);
+      const lb = document.getElementById('vUnfold'); if(lb) lb.textContent = Math.round(unfoldT*100)+'%';
+    }
+    if(autoRot) yaw += 0.004;
+    drawDaliUnfold();
+  } else if(mode === 'slice') {
+    if(slicePlay) {
+      sliceW += 0.011 * sliceDir;
+      if(sliceW >= 1.55) { sliceW = 1.55; sliceDir = -1; }
+      if(sliceW <= -1.55) { sliceW = -1.55; sliceDir = 1; }
+      const sl = document.getElementById('sSliceW'); if(sl) sl.value = sliceW.toFixed(2);
+      const lb = document.getElementById('vSliceW'); if(lb) lb.textContent = sliceW.toFixed(2);
+    }
+    if(autoRot) yaw += 0.0045;
+    drawSliceMode();
+  }
+  requestAnimationFrame(loop);
+}
+
+function updateModeUI() {
+  tabPoly.classList.toggle('active', mode==='poly');
+  tabUnfold.classList.toggle('active', mode==='unfold');
+  tabSlice.classList.toggle('active', mode==='slice');
+  const aha = document.getElementById('ahaBanner');
+  const hud = document.getElementById('hudBottom');
+
+  if(mode === 'poly') {
+    aha.innerHTML = '<b>💡 怎么看懂？</b>冷蓝色是离你较远的 4D 深度（w &lt; 0），亮金色是朝你靠近的 4D 深度（w &gt; 0）。拖动左侧画布可 3D 旋转，右侧点击 <b>胞1~胞8</b> 可单独透视组成超立方体的任意一个 3D 立方体！';
+    hud.innerHTML = '<span>🖱️ <b>左键拖拽</b> 3D 视角 · <b>滚轮</b>缩放 · 颜色编码：蓝色(w负) → 金色(w正)</span><span style="color:var(--cyan);">实时 60fps 透视投影引擎</span>';
+  } else if(mode === 'unfold') {
+    aha.innerHTML = '<b>✝️ 达利十字（Salvador Dalí Cross）展开奇观：</b>就像把纸盒剪开摊平在桌面会得到 6 个正方形的十字，把 4D 超立方体剪开摊平在我们的 3D 空间里，就是由 <b>8 个彩色立方体</b>拼成的三维立体十字！拖动下方折叠进度，亲眼看它们沿第 4 维折成密闭超立方体！';
+    hud.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;flex:1;">
+        <button id="bUnfPlay" class="${unfoldPlay?'active':''}">${unfoldPlay?'⏸ 暂停折叠':'▶ 播放折叠'}</button>
+        <span style="white-space:nowrap;color:var(--green);">3D 展开十字 (0%)</span>
+        <input type="range" id="sUnfold" min="0" max="1" step="0.005" value="${unfoldT.toFixed(3)}" style="flex:1;" />
+        <span style="white-space:nowrap;color:var(--gold);">4D 闭合超立方体 (<b id="vUnfold">${Math.round(unfoldT*100)}%</b>)</span>
+      </div>`;
+    document.getElementById('bUnfPlay').onclick = function() { unfoldPlay=!unfoldPlay; this.textContent=unfoldPlay?'⏸ 暂停折叠':'▶ 播放折叠'; this.classList.toggle('active',unfoldPlay); };
+    document.getElementById('sUnfold').oninput = e => { unfoldPlay=false; unfoldT=parseFloat(e.target.value); document.getElementById('vUnfold').textContent=Math.round(unfoldT*100)+'%'; document.getElementById('bUnfPlay').classList.remove('active'); document.getElementById('bUnfPlay').textContent='▶ 播放折叠'; };
+  } else {
+    aha.innerHTML = '<b>🔪 如果一个 4D 物体飞过你面前，你会看到什么？</b>淡青线框是隐藏在 4D 中的全貌，<b>发光金色立体</b>则是它此刻切入我们 3D 空间（w = 切片位置）的真实横截面！它会凭空出现 → 变形长大 → 坍缩消失！';
+    hud.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;flex:1;">
+        <button id="bSlPlay" class="${slicePlay?'active':''}">${slicePlay?'⏸ 暂停穿越':'▶ 自动穿越'}</button>
+        <span style="white-space:nowrap;">超平面切刀 w = <b id="vSliceW" style="color:var(--gold);">${sliceW.toFixed(2)}</b></span>
+        <input type="range" id="sSliceW" min="-1.6" max="1.6" step="0.01" value="${sliceW.toFixed(2)}" style="flex:1;" />
+      </div>`;
+    document.getElementById('bSlPlay').onclick = function() { slicePlay=!slicePlay; this.textContent=slicePlay?'⏸ 暂停穿越':'▶ 自动穿越'; this.classList.toggle('active',slicePlay); };
+    document.getElementById('sSliceW').oninput = e => { slicePlay=false; sliceW=parseFloat(e.target.value); document.getElementById('vSliceW').textContent=sliceW.toFixed(2); document.getElementById('bSlPlay').classList.remove('active'); document.getElementById('bSlPlay').textContent='▶ 自动穿越'; };
+  }
+}
+
+function selectPoly(k) {
+  curPolyKey = k;
+  const p = POLYS[k];
+  ['p8','p5','p16','p24'].forEach(id => document.getElementById(id).classList.toggle('active', id===k));
+  document.getElementById('polyTag').textContent = p.name.split(' ')[0];
+  document.getElementById('polyDesc').textContent = p.desc;
+  const labels = ['顶点','棱','面','3D胞'];
+  document.getElementById('polyStats').innerHTML = p.stats.map((n,i) => `<div class="stat-box"><div class="n">${n}</div><div class="l">${labels[i]}</div></div>`).join('');
+  document.getElementById('cellPills').style.display = (k==='p8') ? 'flex' : 'none';
+}
+
+// 初始化 8 个胞按钮
+const pillsEl = document.getElementById('cellPills');
+CELL_NAMES.forEach((nm, idx) => {
+  const sp = document.createElement('span');
+  sp.className = 'cell-pill' + (idx===0?' active':'');
+  sp.textContent = nm;
+  sp.onclick = () => {
+    highlightCell = idx - 1;
+    document.querySelectorAll('.cell-pill').forEach((el,i)=>el.classList.toggle('active', i===idx));
+  };
+  pillsEl.appendChild(sp);
+});
+
+// 绑定事件
+tabPoly.onclick = () => { mode='poly'; updateModeUI(); };
+tabUnfold.onclick = () => { mode='unfold'; updateModeUI(); };
+tabSlice.onclick = () => { mode='slice'; updateModeUI(); };
+['p8','p5','p16','p24'].forEach(k => document.getElementById(k).onclick = () => selectPoly(k));
+
+btnFaces.onclick = () => { showFaces=!showFaces; btnFaces.classList.toggle('active', showFaces); };
+btnAuto.onclick = () => { autoRot=!autoRot; btnAuto.classList.toggle('active', autoRot); };
+btnResetRot.onclick = () => { angXW=0; angYW=0; angZW=0; sXW.value=0; sYW.value=0; sZW.value=0; vXW.textContent='0°'; vYW.textContent='0°'; vZW.textContent='0°'; };
+
+sXW.oninput = e => { autoRot=false; btnAuto.classList.remove('active'); angXW=parseFloat(e.target.value); vXW.textContent=Math.round(angXW*180/Math.PI)+'°'; };
+sYW.oninput = e => { autoRot=false; btnAuto.classList.remove('active'); angYW=parseFloat(e.target.value); vYW.textContent=Math.round(angYW*180/Math.PI)+'°'; };
+sZW.oninput = e => { autoRot=false; btnAuto.classList.remove('active'); angZW=parseFloat(e.target.value); vZW.textContent=Math.round(angZW*180/Math.PI)+'°'; };
+sWcam.oninput = e => { wCam=parseFloat(e.target.value); vWcam.textContent=wCam.toFixed(2); };
+
+cv.onpointerdown = e => { drag=true; lx=e.clientX; ly=e.clientY; };
+window.onpointerup = () => drag=false;
+window.onpointermove = e => {
+  if(!drag) return;
+  yaw += (e.clientX - lx)*0.008;
+  pitch = Math.max(-1.4, Math.min(1.4, pitch + (e.clientY - ly)*0.008));
+  lx = e.clientX; ly = e.clientY;
+};
+cv.onwheel = e => { e.preventDefault(); zoom = Math.max(0.45, Math.min(2.4, zoom*(e.deltaY>0?0.92:1.08))); };
+
+resize();
+selectPoly('p8');
+updateModeUI();
+loop();
+</script>
+</body>
+</html>

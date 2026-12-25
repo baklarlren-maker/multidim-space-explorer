@@ -5,6 +5,7 @@ __pycache__/
 
 # 大体积渲染视频与临时抓取缓存（避免 Git 仓库臃肿；视频保留在本地或通过 GitHub Release 分发）
 *.mp4
+*.npz
 raw/github-api/cache/readmes/
 raw/github-api/run_log.txt
 

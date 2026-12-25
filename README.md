@@ -16,18 +16,18 @@
   <img src="https://img.shields.io/badge/Python-3.12%20(uv)-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12 (uv)" />
   <img src="https://img.shields.io/badge/Vault-Markdown%20%2F%20Obsidian-7C3AED?style=flat-square&logo=obsidian&logoColor=white" alt="Markdown / Obsidian" />
   <img src="https://img.shields.io/badge/Interactive-HTML5%20Canvas-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas" />
-  <img src="https://img.shields.io/badge/Verified%20Repos-146%20Core-0EA5E9?style=flat-square" alt="Verified Repos: 146 Core" />
+  <img src="https://img.shields.io/badge/Verified%20Repos-150%20Core-0EA5E9?style=flat-square" alt="Verified Repos: 150 Core" />
   <img src="https://img.shields.io/github/stars/baklarlren-maker/multidim-space-explorer?style=flat-square&logo=github" alt="GitHub Stars" />
   <img src="https://img.shields.io/github/forks/baklarlren-maker/multidim-space-explorer?style=flat-square&logo=github" alt="GitHub Forks" />
 </p>
 
-> **核心定位（三端统一口径）**：以本仓库为单一真相源（SSOT），将「从 0D 到无穷维的多维空间硬核认知」「146 个经 GitHub REST API 100% 实测核验的宇宙/地球/高维开源宝库」「9 模块离线交互沙盒」与「三大真实数据实跑 MVP」沉淀为**一眼知全貌、必读有星级、日常高可读、源头可追溯、GitHub/Obsidian/飞书三端不走样**的知识资产体系。
+> **核心定位（三端统一口径）**：以本仓库为单一真相源（SSOT），将「从 0D 到无穷维的多维空间硬核认知」「150 个经 GitHub REST API 100% 实测核验的宇宙/地球/高维开源宝库」「全谱系 15 维离线交互实验室 v3.0」与「地球→930亿光年可观测宇宙全尺度漫游等三大真实数据实跑 MVP」沉淀为**一眼知全貌、必读有星级、日常高可读、源头可追溯、GitHub/Obsidian/飞书三端不走样**的知识资产体系。
 
 <p align="center">
   <a href="#-必读快速入口reading-roadmap">⭐ 必读路线图</a> ·
   <a href="#-最新更新索引daily-digest">📰 最新更新</a> ·
   <a href="#-离线交互实验室与三大实跑-mvp">🧪 交互与 MVP</a> ·
-  <a href="#-开源宝库全景数据100-api-实测">📊 146 实测宝典</a> ·
+  <a href="#-开源宝库全景数据100-api-实测">📊 150 实测宝典</a> ·
   <a href="#-三层内容分流与三端同源架构">🏗️ 架构与门禁</a> ·
   <a href="#-工具栈与三端落点矩阵">🛠️ 工具矩阵</a>
 </p>
@@ -49,8 +49,9 @@
 
 | 必读星级 | 核心资产入口 | 30 秒看懂价值 | 载体类型 |
 |---|---|---|---|
-| ⭐⭐⭐⭐⭐ | [04_维度交互演示/index.html](04_维度交互演示/index.html) | **双击即玩**：0D→4D 拉伸、4D 正 24 胞体六平面旋转、黑洞光线弯曲、5D 水管、10D 卡拉比-丘、100D 橘子皮悖论 | 离线 HTML5 单文件 |
-| ⭐⭐⭐⭐⭐ | [02_GitHub_宇宙地球与多维空间探索_全周期宝库全景图.xlsx](02_GitHub_宇宙地球与多维空间探索_全周期宝库全景图.xlsx) | **7-Sheet 实测宝典**：维度对照表 + 动态看板 + 146 核心库 + 17 Awesome/12 数据门户 + 25 公式 + 5 闭环 + 80 候选新库 | Excel (`.xlsx`) |
+| ⭐⭐⭐⭐⭐ | [04_维度交互演示/index.html](04_维度交互演示/index.html) | **全谱系 15 维实验室 v3.0**：1:1 覆盖 0D→11D→26D→分形→100D→∞D 全部 15 个维度对照表，含通俗顿悟栏与实时交互实验 | 离线 HTML5 单文件 |
+| ⭐⭐⭐⭐⭐ | [宇宙全尺度漫游_地球到可观测宇宙.html](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/宇宙全尺度漫游_地球到可观测宇宙.html) | **20 个数量级无级缩放**：地球/月球 → 太阳与八大行星 → Gaia 3,500 真实恒星 → 银河系 → 仙女座 → 930 亿光年宇宙网 | 离线 HTML5 单文件 |
+| ⭐⭐⭐⭐⭐ | [02_GitHub_宇宙地球与多维空间探索_全周期宝库全景图.xlsx](02_GitHub_宇宙地球与多维空间探索_全周期宝库全景图.xlsx) | **7-Sheet 实测宝典**：维度对照表 + 动态看板 + 150 核心库 + 17 Awesome/12 数据门户 + 25 公式 + 5 闭环 + 80 候选新库 | Excel (`.xlsx`) |
 
 ---
 
@@ -61,6 +62,7 @@
 <!-- DAILY_INDEX_START -->
 | 日期 | 期号 / 标题 | 必读星级 | 一句话核心摘要 | 状态 |
 |---|---|---|---|---|
+| 2026-12-25 | [第 002 期：交互剧场全面重塑 —— 全谱系 15 维实验室 v3.0、地球→可观测宇宙全尺度漫游、4D 达利十字剧场与珠峰日照金山 v2.0](daily/2026-12-25.md) | ⭐⭐⭐⭐⭐ 必读基石 | 针对首版交互偏单调、覆盖不全的痛点全面重构：04 交互实验室升级至 15 维 1:1 完整覆盖对照表；MVP | `final` |
 | 2026-12-23 | [第 001 期：多维空间探索样板间创刊 —— 146 实测神库、9 模块实验室与三大真实数据 MVP 全线跑通](daily/2026-12-23.md) | ⭐⭐⭐⭐⭐ 必读基石 | 创刊号完成 0D→无穷维认知体系搭建、GitHub 146 核验核心库扩容、9 模块离线实验室上线，并实跑珠峰真实卫星数字孪生、Gaia 3500 恒星 3D 银河与 CPU 光追 1080p 黑洞。 | `final` |
 <!-- DAILY_INDEX_END -->
 
@@ -72,27 +74,27 @@
 
 | 必读星级 | 实战成品卡片 | 真实一手数据源 / 物理方程 | 直达产物与源码 |
 |---|---|---|---|
-| ⭐⭐⭐⭐⭐ | **交互实验室 v2.0（9 大全谱系模块）**<br>覆盖 0D→4D→5D→10D→100D，零 CDN 断网流畅 60fps | 施莱夫利拉伸、$SO(4)$ 旋转、史瓦西零测地线、$z_1^5+z_2^5=1$ 五次流形、蒙特卡洛正交采样 | [双击打开交互页](04_维度交互演示/index.html) |
-| ⭐⭐⭐⭐⭐ | **MVP #1：4D 超立方体双旋转 1080p 动画**<br>16 秒三幕高清 MP4 + 8 帧 W 轴 3D 截面切片矩阵图 | 4D→3D 透视投影、$r(w)=\sqrt{1-w^2}$ 截面公式、24-Cell 顶边拓扑 | [v1.0 Release 视频下载](https://github.com/baklarlren-maker/multidim-space-explorer/releases/tag/v1.0) · [切片矩阵图](05_MVP实战工坊/MVP1_4D超立方体动画/4D_超球体切片矩阵图.png) · [源码](05_MVP实战工坊/MVP1_4D超立方体动画/render_4d_video.py) · [Manim 模板](05_MVP实战工坊/MVP1_4D超立方体动画/manim_4d_scene.py) |
-| ⭐⭐⭐⭐⭐ | **MVP #2：珠穆朗玛峰 3D 卫星数字孪生**<br>免账号流式拉取 4,196m~8,703m 真实高程 × 0.08% 云量真彩 | 微软 Planetary Computer：`Copernicus 30m DEM` × `Sentinel-2A (2026-11-19)` | [3D 交互地形网页](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/珠峰_3D卫星数字孪生.html) · [对比图](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/珠峰_卫星与高程对比图.png) · [源码](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/build_everest_twin.py) |
-| ⭐⭐⭐⭐⭐ | **MVP #3：Gaia 3,500 恒星银河 × CPU 光追黑洞**<br>太阳周边 ≤163 光年真实 3D 恒星 + 1080p 引力透镜大片 | 欧空局 `ESA Gaia DR3` 官方 TAP + 广义相对论 $a = -1.5 r_s h^2 \mathbf{r}/r^5$ | [3D 银河漫游页](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/银河系邻域_Gaia真实恒星3D漫游.html) · [1080p 黑洞大片](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/史瓦西黑洞_CPU物理光追_1080p.png) · [源码](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/build_galaxy_and_blackhole.py) |
+| ⭐⭐⭐⭐⭐ | **全谱系 15 维交互认知实验室 v3.0**<br>1:1 覆盖 0D→11D→12D→26D→分形→100D→∞D，零 CDN 断网 60fps | 非欧三态曲率、史瓦西零测地线、$z_1^n+z_2^n=1$、M理论弦变膜、$c=D-26$、傅里叶希尔伯特谱 | [双击打开交互页](04_维度交互演示/index.html) |
+| ⭐⭐⭐⭐⭐ | **MVP #1：4D 立体剧场 + 1080p 双旋转动画**<br>新增 8 胞达利十字 3D↔4D 展开、5/8/16/24 胞体切换与实时 3D 切片 | 4D→3D 透视投影、8 胞铰链折叠、$r(w)=\sqrt{1-w^2}$ 超平面截交 | [4D 立体交互剧场](05_MVP实战工坊/MVP1_4D超立方体动画/MVP1_4D立体剧场_8胞展开与多胞体.html) · [v1.0 Release 视频](https://github.com/baklarlren-maker/multidim-space-explorer/releases/tag/v1.0) · [切片图](05_MVP实战工坊/MVP1_4D超立方体动画/4D_超球体切片矩阵图.png) |
+| ⭐⭐⭐⭐⭐ | **MVP #2：珠穆朗玛峰 3D 卫星数字孪生 v2.0**<br>90×90 网格 + 一键日照金山实时光照 + 5 大地标 + 海拔剖面仪 + 地球雷达 | 微软 Planetary Computer：`Copernicus 30m DEM` × `Sentinel-2A (2026-11-19)` | [3D 交互地形 v2.0](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/珠峰_3D卫星数字孪生.html) · [对比图](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/珠峰_卫星与高程对比图.png) · [源码](05_MVP实战工坊/MVP2_地球卫星与3D地形数字孪生/build_everest_twin.py) |
+| ⭐⭐⭐⭐⭐ | **MVP #3：地球→可观测宇宙全尺度漫游 × CPU 光追黑洞**<br>无缝放大缩小：地月/八大行星→Gaia 3,500 真星→银河系→930亿光年宇宙网 | 欧空局 `ESA Gaia DR3` 真实 3,500 星 + 广义相对论 $a = -1.5 r_s h^2 \mathbf{r}/r^5$ | [宇宙全尺度 3D 漫游](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/宇宙全尺度漫游_地球到可观测宇宙.html) · [1080p 黑洞大片](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/史瓦西黑洞_CPU物理光追_1080p.png) · [源码](05_MVP实战工坊/MVP3_银河系3D与CPU光追黑洞/build_universe_scale.py) |
 
 ---
 
 ## 📊 开源宝库全景数据（100% API 实测）
 
-> 核验时间：`2026-12-23 13:15:27` · 原始响应归档于 [`raw/github-api/`](raw/github-api/) · 真实 Watchers 严格取 `subscribers_count` · `verify_excel.py` 146/146 逐值吻合 PASS。
+> 核验时间：`2026-12-25` · 原始响应归档于 [`raw/github-api/`](raw/github-api/) · 真实 Watchers 严格取 `subscribers_count` · `verify_excel.py` 150/150 逐值吻合 PASS。
 
 | 一级探索方向 | 精选核心库 | 近半年活跃 | 方向最高星标标杆（实测 Stars） |
 |---|---:|---:|---|
 | **4. 多维空间、高维几何与非欧/时空探索 ★核心加权** | **46** | **30** | `3b1b/manim`（98,050★） |
-| 1. 宇宙与天文观测/天体物理 | 18 | 18 | `Stellarium/stellarium`（10,268★） |
-| 2. 太阳系、航天与深空轨道仿真 | 19 | 19 | `nasa/openmct`（13,259★） |
+| 1. 宇宙与天文观测/天体物理 | 19 | 19 | `Stellarium/stellarium`（10,268★） |
+| 2. 太阳系、航天与深空轨道仿真 | 20 | 19 | `nasa/openmct`（13,259★） |
 | 3. 地球数字孪生、GIS 与遥感对地观测 | 20 | 19 | `CesiumGS/cesium`（16,110★） |
-| 5. 沉浸式空间渲染、WebGL/3D/VR 与科学可视化引擎 | 19 | 19 | `godotengine/godot`（122,735★） |
+| 5. 沉浸式空间渲染、WebGL/3D/VR 与科学可视化引擎 | 21 | 20 | `godotengine/godot`（122,735★） |
 | 6. AI + 天文 / 地球 / 空间科学（AI4Space & GeoAI） | 14 | 12 | `satellite-image-deep-learning/techniques`（10,327★） |
 | 7. 开放科学数据源、API 封装与 Awesome 导航总库 | 10 | 10 | `rossant/awesome-math`（17,356★） |
-| **合计（核心主表 Sheet 02）** | **146** | **127 (87.0%)** | 另含 13 经典基石库 + 17 Awesome/SDK + 12 数据门户 + 80 候选新库 |
+| **合计（核心主表 Sheet 02）** | **150** | **129 (86.0%)** | 另含 15 经典基石库 + 17 Awesome/SDK + 12 数据门户 + 80 候选新库 |
 
 ---
 
