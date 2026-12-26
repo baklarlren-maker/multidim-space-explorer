@@ -14,7 +14,7 @@
 ## 3. Windows 本机环境与命令规范
 1. **Python 执行一律走 `uv`**：系统默认 `python.exe` 常为空壳，一律使用 `uv run --python 3.12 --with <依赖> python ...`，严禁裸调 `python`。安装大型依赖轮子（如 `rasterio`、`imageio-ffmpeg`）时先设镜像 `$env:UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"`。
 2. **PowerShell 5.1 语法**：禁用 `&&` / `||`，改用 `;` 并检查 `$LASTEXITCODE`；调用飞书 CLI 一律用 `lark-cli.cmd`（避免 `.ps1` 执行策略拦截）；Python 调 `gh` 时用 `shutil.which("gh")`。
-3. **轻量硬件适配**：优先纯 CPU / 浏览器原生 Canvas + WebGL / 云 API 方案，确保在 2G 核显也能 60fps 流畅运行。
+3. **双机双轨硬件适配**：交付端交互 HTML 严守纯浏览器原生 Canvas + WebGL1 / 零外部依赖标准，确保在笔记本 2G 核显也能 60fps 流畅运行；在台式机（`D:\Antigravity工作文档\多维空间维度探索`，Ultra 7 265K + 47.4GB RAM + RTX 5070 Ti 16GB CUDA 12.8）执行离线科学数据烘焙、广义相对论高采样光追或高清视频渲染时，允许按需启用多核并行与本地 GPU/CUDA 加速。
 
 ## 4. 交互可视化与动效交付标准
 1. **零 CDN 离线单文件**：所有演示 HTML 必须断网双击即开，不依赖可能失效的外部 CDN。

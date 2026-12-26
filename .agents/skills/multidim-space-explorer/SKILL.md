@@ -164,3 +164,5 @@ description: >-
 | 10 | Flexbox 中 `canvas` 用自身 `getBoundingClientRect()` 导致高度正反馈无限撑高 | 容器 `overflow:hidden; min-height:0; height:100%`，`canvas` `position:absolute; inset:0`，`resize()` 读父容器宽高 |
 | 11 | 珠峰 DEM 跨瓦片边界高程截断 / Sentinel-2 瓦片半黑 | 固定单瓦片 `BBOX_WGS84=[86.82, 27.88, 86.99, 27.998]` + 筛选 `valid_ratio >= 0.99` |
 | 12 | `rasterio` / `imageio-ffmpeg` 默认 PyPI 下载超时 | 先设 `$env:UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"` |
+| 13 | Windows 下 `subprocess.run(..., text=True)` 遇中文 GBK 报错抛 `UnicodeDecodeError` | 调外部 CLI 一律显式传 `encoding="utf-8", errors="replace"` |
+| 14 | 新电脑临时 `gh.cmd` 垫片调 `curl.exe` 报 `schannel: SEC_E_UNTRUSTED_ROOT` | 安装系统级 `GitHub.cli` (`gh.exe`)，脚本经 `resolve_gh_exe()` 优先定位原生 `gh.exe` |

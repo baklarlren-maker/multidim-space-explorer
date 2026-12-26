@@ -15,7 +15,7 @@ from pathlib import Path
 
 import openpyxl
 
-from fetch_github import DATA_DIR, load_cached_repo
+from fetch_github import DATA_DIR, load_cached_repo, resolve_gh_exe
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 EXCEL_PATH = ROOT_DIR / "02_GitHub_宇宙地球与多维空间探索_全周期宝库全景图.xlsx"
@@ -52,23 +52,50 @@ def check_formula_refs(wb: openpyxl.Workbook, errors: list[str]) -> int:
     return formula_count
 
 
+def _http_get_repo_json(repo: str) -> dict | None:
+    import os
+    import ssl
+    import urllib.request
+
+    cafile = os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE")
+    ctx = ssl.create_default_context(cafile=cafile) if (cafile and Path(cafile).is_file()) else ssl.create_default_context()
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "MultiDimSpace-Excel-Verifier/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15, context=ctx) as resp:
+        if resp.status == 200:
+            return json.loads(resp.read().decode("utf-8"))
+    return None
+
+
 def live_spot_check(repos: list[str], sample_n: int = 5) -> list[str]:
     notes: list[str] = []
-    gh_exe = shutil.which("gh")
-    if not gh_exe or not repos:
-        return ["跳过现场抽查（未找到 gh CLI 或仓库列表为空）"]
+    if not repos:
+        return ["跳过现场抽查（仓库列表为空）"]
+    gh_exe = resolve_gh_exe()
     picks = random.sample(repos, min(sample_n, len(repos)))
     for repo in picks:
         try:
-            res = subprocess.run(
-                [gh_exe, "api", f"repos/{repo}"],
-                capture_output=True,
-                text=True,
-                timeout=20,
-                check=False,
-            )
-            if res.returncode == 0:
-                live = json.loads(res.stdout)
+            live = None
+            if gh_exe:
+                res = subprocess.run(
+                    [gh_exe, "api", f"repos/{repo}"],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=20,
+                    check=False,
+                )
+                if res.returncode == 0 and res.stdout:
+                    live = json.loads(res.stdout)
+            if live is None:
+                live = _http_get_repo_json(repo)
+            if live:
                 cached = load_cached_repo(repo) or {}
                 s_live = int(live["stargazers_count"])
                 w_live = int(live["subscribers_count"])
@@ -80,7 +107,7 @@ def live_spot_check(repos: list[str], sample_n: int = 5) -> list[str]:
                     f"抽查 {repo}: live(Stars={s_live}, Watchers={w_live}) vs cache(Stars={s_cache}, Watchers={w_cache}) | ΔS={diff_s}, ΔW={diff_w}"
                 )
             else:
-                notes.append(f"抽查 {repo}: gh api 返回 {res.returncode}")
+                notes.append(f"抽查 {repo}: 未获取到远端响应")
         except Exception as exc:
             notes.append(f"抽查 {repo}: 异常 {exc}")
     return notes

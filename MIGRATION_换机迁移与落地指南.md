@@ -25,7 +25,7 @@
 ### 方式 A（最推荐 · 零遗漏）：直接拷贝整个文件夹
 1. 把笔记本上的整个文件夹：
    `D:\Antigravity的项目工作存放文件夹\多维空间维度探索`
-   通过 U 盘 / 移动硬盘 / 局域网共享 / 网盘，**完整复制**到台式机对应的 Antigravity 工作文件夹下（例如同样放到 `D:\Antigravity的项目工作存放文件夹\多维空间维度探索`）。
+   通过 U 盘 / 移动硬盘 / 局域网共享 / 网盘，**完整复制**到台式机对应的 Antigravity 工作文件夹下（台式机实装路径：`D:\Antigravity工作文档\多维空间维度探索`；所有脚本均基于相对路径自适应，双机无缝切换）。
 2. **最大优势**：不仅包含公开仓库内容，还会一并带走未进 GitHub 的 3 个本地私有/大文件资产：
    - `raw/feishu-sync-state.json`（飞书知识空间与多维表格的幂等节点映射，带上它就能直接无缝同步到原飞书库，不会重复建空间！）
    - `05_MVP实战工坊/MVP1_4D超立方体动画/4D_超立方体双旋转与截面_1080p.mp4`（19.5 MB 高清视频，也可随时在 GitHub Release `v1.0` 重新下载）
@@ -44,11 +44,11 @@
 
 ## 三、台式机首次运行环境检查（2 分钟）
 
-在台式机确保以下 4 项轻量工具就绪（缺哪项装哪项，不需要 GPU / CUDA）：
+在台式机确保以下 4 项工具就绪（交付端 HTML 继续保持 2G 核显 60fps 通用；台式机离线科学渲染可按需调用 RTX 5070 Ti 16GB CUDA 加速）：
 1. **Python 工具链 `uv`**（必装）：`uv --version`
-2. **Git & GitHub CLI**：`git --version`；`gh auth status`（未登录则 `gh auth login` 登录 `baklarlren-maker`）
-3. **飞书 CLI（按需同步飞书时）**：`lark-cli.cmd auth status`（未登录则 `lark-cli.cmd auth login` 扫码登录）
-4. **Obsidian（按需本地双链阅读）**：若台式机装了 Obsidian，让 Antigravity 跑一次 `uv run --python 3.12 python scripts/register_obsidian.py` 即可自动注册为独立 Vault。
+2. **Git & 原生 GitHub CLI**：`git --version`；`winget install --id GitHub.cli -e` 安装原生 `gh.exe`（规避 Windows `curl.exe` Schannel TLS 证书拦截），`gh auth status`（未登录则 `gh auth login --web -h github.com -p https` 登录 `baklarlren-maker`）
+3. **飞书官方 CLI（`@larksuite/cli`）**：`npm install -g @larksuite/cli`；首次运行 `lark-cli.cmd config init --new` 与 `lark-cli.cmd auth login --recommend` 扫码授权，通过 `lark-cli.cmd auth status` 核验
+4. **Obsidian（本地双链阅读）**：若台式机装了 Obsidian，让 Antigravity 跑一次 `uv run --python 3.12 python scripts/register_obsidian.py` 即可自动备份并注册为独立 Vault。
 
 ---
 

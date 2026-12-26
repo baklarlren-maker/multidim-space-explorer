@@ -47,6 +47,23 @@ def log_msg(msg: str) -> None:
         f.write(line + "\n")
 
 
+def resolve_gh_exe() -> str | None:
+    """优先使用当前 PATH 中的 gh（含已认证插件包装器），若未在 PATH 中则回退系统安装目录"""
+    found = shutil.which("gh") or shutil.which("gh.exe")
+    if found:
+        return found
+    candidates = [
+        Path(r"C:\Program Files\GitHub CLI\gh.exe"),
+        Path(r"C:\Program Files (x86)\GitHub CLI\gh.exe"),
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "GitHub CLI" / "gh.exe",
+        Path(os.environ.get("USERPROFILE", "")) / "scoop" / "shims" / "gh.exe",
+    ]
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    return None
+
+
 def get_github_token() -> tuple[str | None, str]:
     """返回 (token, source)"""
     for env_name in ("GITHUB_TOKEN", "GH_TOKEN"):
@@ -54,15 +71,17 @@ def get_github_token() -> tuple[str | None, str]:
         if val:
             return val, f"env:{env_name}"
     try:
-        gh_exe = shutil.which("gh") or "gh"
+        gh_exe = resolve_gh_exe() or "gh"
         res = subprocess.run(
             [gh_exe, "auth", "token"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=10,
             check=False,
         )
-        tok = res.stdout.strip()
+        tok = (res.stdout or "").strip()
         if res.returncode == 0 and tok:
             return tok, "gh_cli"
     except Exception:

@@ -47,8 +47,13 @@ FM_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
 
 
 def get_lark_exe() -> str:
+    import os
+
     exe = shutil.which("lark-cli.cmd") or shutil.which("lark-cli")
     if not exe:
+        fallback = Path(os.environ.get("APPDATA", "")) / "npm" / "lark-cli.cmd"
+        if fallback.is_file():
+            return str(fallback)
         raise RuntimeError("未找到 lark-cli，请确认已安装并登录。")
     return exe
 
